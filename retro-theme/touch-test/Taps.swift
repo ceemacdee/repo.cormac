@@ -28,18 +28,27 @@ final class Taps: XCTestCase {
     }
 
     /// Safari comes up over the app, sometimes only after a few seconds. Say yes there, then go back to the app.
-    func icons() {
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        let opened = safari.wait(for: .runningForeground, timeout: 40)
-        print("TAP \(opened ? "ok   " : "MISSING") Safari opens for the icons"); XCTAssert(opened, "Safari")
-        let allow = safari.buttons["Allow"].firstMatch
-        let asked = allow.waitForExistence(timeout: 30)
-        print("TAP \(asked ? "ok   " : "MISSING") Safari asks to download the icons"); XCTAssert(asked, "Allow")
+    /// A Safari that was never opened before may show its welcome instead, so this tries twice, as a person would.
+    func icons(_ button: XCUIElement) {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), allow = safari.buttons["Allow"].firstMatch
+        var asked = false
+        for attempt in 1...2 where !asked {
+            if attempt == 2 { app.activate(); sleep(2); button.tap() }
+            let opened = safari.wait(for: .runningForeground, timeout: 40)
+            print("TAP \(opened ? "ok   " : "MISSING") Safari opens for the icons, try \(attempt)"); XCTAssert(opened, "Safari")
+            asked = allow.waitForExistence(timeout: 25)
+            print("TAP \(asked ? "ok   " : "NOT YET") Safari asks to download the icons, try \(attempt)")
+            if !asked {
+                for line in safari.debugDescription.split(separator: "\n") where line.contains("127.0") || line.contains("http") || line.contains("Address") || line.contains("annot") || line.contains("StaticText") {
+                    print("TAP     Safari: \(line.trimmingCharacters(in: .whitespaces).prefix(220))")
+                }
+            }
+        }
+        XCTAssert(asked, "Allow")
         if asked { allow.tap() }
         let said = NSPredicate(format: "label CONTAINS[c] 'profile' AND label CONTAINS[c] 'settings'")
         let took = [safari, home].contains { $0.descendants(matching: .any).matching(said).firstMatch.waitForExistence(timeout: 15) }
         print("TAP \(took ? "ok   " : "MISSING") the icons are downloaded, ready in Settings"); XCTAssert(took, "profile")
-        if !took { print("TAP texts: \((safari.staticTexts.allElementsBoundByIndex + home.alerts.staticTexts.allElementsBoundByIndex).prefix(12).map(\.label))") }
         app.activate(); sleep(2); check("back from Safari")
     }
 
@@ -49,7 +58,7 @@ final class Taps: XCTestCase {
             let button = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             guard button.waitForExistence(timeout: 8) else { print("TAP MISSING \(name)"); XCTFail(name); continue }
             button.tap()
-            if name == "Install the Icons" { icons() } else { check(name) }
+            if name == "Install the Icons" { icons(button) } else { check(name) }
         }
         let gone = !app.webViews.buttons["Done"].exists
         print("TAP \(gone ? "ok   " : "MISSING") the lock screen replaces the setup screen")
