@@ -327,7 +327,8 @@ final class Taps: XCTestCase {
         let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: home.frame.height - 93))
         from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 260, dy: 0)))
         var there = false, tries = 0
-        while !there, tries < 15 { sleep(1); tries += 1; there = app.state != .runningForeground && home.icons["Safari"].exists && home.icons["Safari"].isHittable }
+        usleep(700_000); photo(step + "-asks")
+        while !there, tries < 25 { answer(); sleep(1); tries += 1; there = app.state != .runningForeground && home.icons["Safari"].exists && home.icons["Safari"].isHittable }
         photo(step + "-slid")
         print("TAP \(when), slide: \(there ? "ok" : "WRONG") (after \(tries) s, \(states()))"); XCTAssert(there, when)
     }

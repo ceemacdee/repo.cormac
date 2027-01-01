@@ -50,9 +50,12 @@ jobs:
         working-directory: retro-theme/touch-test
         run: |
           set +e; set -uo pipefail
+          # Face ID: switched on, and then it sees the right face every two seconds.
+          face() { xcrun simctl spawn "$id" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1; xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit.enrollmentChanged; }
+          face; [ ${{ matrix.test }} = testLocked ] && (while :; do xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit_Sim.pearl.match; sleep 2; done >/dev/null 2>&1) &
           xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|^SEEN|^PHOTO|error:|crashed|Test Case|TEST (EXEC|SUCC|FAIL)' | cut -c1-3000; result=${PIPESTATUS[0]}
           if [ ${{ matrix.test }} = testLocked ]; then
-            xcrun simctl shutdown "$id"; sleep 5; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null; sleep 60; echo "TEST switched off and on"
+            xcrun simctl shutdown "$id"; sleep 5; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null; face; sleep 60; echo "TEST switched off and on"
             xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing Taps/Taps/testRestarted -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | grep --line-buffered -E '^TAP|^SEEN|^PHOTO|error:|crashed|Test Case' | cut -c1-3000; r=${PIPESTATUS[0]}; [ $r = 0 ] || result=$r
           fi
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../app/test/crash.py "$f"; done
