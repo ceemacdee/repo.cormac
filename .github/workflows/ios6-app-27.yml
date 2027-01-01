@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [unlock]
+        part: [unlock, setup]
     steps:
       - uses: actions/checkout@v4
       - name: Build it for the simulator
