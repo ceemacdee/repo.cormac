@@ -6,28 +6,17 @@ import WidgetKit
 
 #if TRIAL
 @main struct Widgets: WidgetBundle {
-    var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton(); PlainButton(); ContextButton() }
+    var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton(); PlainButton() }
 }
 
-// The Lock Screen button in two other ways, to see what iOS loads: one that only does nothing, and one written out like Apple's sample.
+// A Lock Screen button that does nothing, next to the real one, to see which of the two iOS loads.
 struct PlainIntent: AppIntent {
     static let title: LocalizedStringResource = "Plain"
-    func perform() async throws -> some IntentResult { .result() }
-}
-struct ContextIntent: CameraCaptureIntent {
-    struct Nothing: Codable, Sendable {}
-    typealias AppContext = Nothing
-    static let title: LocalizedStringResource = "Context"
     func perform() async throws -> some IntentResult { .result() }
 }
 struct PlainButton: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "retro.plain") { ControlWidgetButton(action: PlainIntent()) { Label("Plain", systemImage: "star") } }.displayName("Plain")
-    }
-}
-struct ContextButton: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "retro.context") { ControlWidgetButton(action: ContextIntent()) { Label("Context", systemImage: "camera") } }.displayName("Context")
     }
 }
 #else
