@@ -152,7 +152,7 @@ class Phone:
         self.want = want
         self.web = self.screen = self.slider = self.route = self.maker = None
         self.hooked = self.asked = None
-        self.ready = self.torch = self.back = False
+        self.ready = self.torch = self.back = self.again = False
         self.place, self.left, self.opened_at, self.told, self.heard = "lock", None, 0.0, None, time.monotonic()
         mini = os.environ.get("APPNAME") == "a-Shell-mini"
         self.address = ("ashellmini" if mini else "ashell") + ":ios6%20control"
@@ -211,14 +211,20 @@ class Phone:
         elif cmd == "place":
             self.place = m.get("value", "lock")
         elif cmd == "unlock":
-            self.asked = time.monotonic()
+            self.asked, self.again = time.monotonic(), True
             self.o.main(self._ask)
         elif cmd == "asked":
-            log("unlock: %s %s" % (m["ok"], m["code"]))
+            log("unlock: %s %s %s" % (m["ok"], m["code"], m.get("why", "")))
             self.asked = None
+            could_not = not m["ok"] and m["code"] not in REFUSED
+            if could_not and self.again:                    # iOS couldn't show Face ID: once more
+                self.asked, self.again = time.monotonic(), False
+                time.sleep(.5)
+                self.o.main(self._ask)
+                return
             # This lock guards nothing, so it only stays shut when a person was turned down or cancelled, not when iOS
             # couldn't ask at all.
-            self.tell("window.ios6.%s()" % ("denied" if not m["ok"] and m["code"] in REFUSED else "unlocked"))
+            self.tell("window.ios6.%s()" % ("unlocked" if m["ok"] or could_not else "denied"))
         elif cmd == "home":
             self.o.main(lambda: self.o.call(None, self._app(), "suspend"))
         elif cmd == "open":
@@ -429,7 +435,8 @@ class Phone:
         context = o.new("LAContext")
         @o.block(b"v20@?0B8@12", None, BOOL, ID)
         def answer(_block, ok, error):
-            self.inbox.put({"cmd": "asked", "ok": ok, "code": o.call(LONG, error, "code") if error else 0})
+            self.inbox.put({"cmd": "asked", "ok": ok, "code": o.call(LONG, error, "code") if error else 0,
+                            "why": o.text(o.call(ID, error, "localizedDescription")) if error else ""})
         o.call(None, context, "evaluatePolicy:localizedReason:reply:", (LONG, 2), (ID, o.string("Unlock")), (ID, answer))
 
     def _volume(self, value):

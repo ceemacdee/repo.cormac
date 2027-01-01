@@ -98,9 +98,13 @@ def first():
     say("Face ID without a declaration", True, {"allowed": can, "kind": o.main(lambda: o.call(o.LONG_, c, "biometryType"))})
     p.tell("say('unlock')"); time.sleep(2.5)
     shot("unlock")
-    ctypes.CDLL(None).notify_post(b"com.apple.BiometricKit_Sim.pearl.match")       # the simulator's "that's the right face"
-    a = until(lambda: next((m for m in seen if m.get("cmd") == "asked"), None), 12)
-    say("Face ID answers", bool(a and a["ok"]), a)
+    def match():
+        """The simulator's "that's the right face", until the phone says yes: it can take a while to show Face ID."""
+        ctypes.CDLL(None).notify_post(b"com.apple.BiometricKit_Sim.pearl.match")
+        time.sleep(2)
+        return next((m for m in seen if m.get("cmd") == "asked" and m["ok"]), None)
+    a = until(match, 45)
+    say("Face ID answers", bool(a), [m for m in seen if m.get("cmd") == "asked"])
     say("then the Home Screen", bool(until(lambda: o.main(p._look)["away"], 5)))
     shot("after")                                       # the build opens it again here, as a tap on the icon would
     say("back in front", bool(until(lambda: not o.main(p._look)["away"], 20)))
