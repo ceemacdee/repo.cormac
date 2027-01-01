@@ -46,13 +46,13 @@ jobs:
           xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit.enrollmentChanged || true
           xcrun simctl install "$id" "$RUNNER_TEMP/Host.app"
           (xcrun simctl launch --console-pty "$id" retro.theme.host > "$out" 2>&1 &)
-          for shot in lock control unlock; do
+          for shot in lock control unlock after; do
             for i in $(seq 40); do grep -q "SHOT $shot" "$out" && break; grep -q 'TEST DONE' "$out" && break; sleep 1; done
             xcrun simctl io "$id" screenshot "$RUNNER_TEMP/shots/$shot.png" > /dev/null 2>&1
-            if [ $shot = unlock ]; then sleep 1; xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit_Sim.pearl.match; fi
+            if [ $shot = unlock ]; then for i in 1 2 3; do sleep 2; xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit_Sim.pearl.match; done; fi
           done
           for i in $(seq 45); do grep -q 'TEST DONE' "$out" && break; sleep 1; done
-          cat "$out"; ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep Host | head -3
+          cat "$out"; for s in lock unlock after; do sips -Z 560 -s format jpeg -s formatOptions 45 "$RUNNER_TEMP/shots/$s.png" --out "$RUNNER_TEMP/$s.jpg" > /dev/null; base64 -i "$RUNNER_TEMP/$s.jpg" | tr -d "\n" | fold -w 3000 | sed "s/^/IMG $s /"; echo; done; ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep Host | head -3
           grep -E 'TEST|QUEUED|Error|unlock|stopped' "$out" | tr -d '\r' | cut -c1-180 | split -l 9 - "$RUNNER_TEMP/part."
           for p in "$RUNNER_TEMP"/part.*; do echo "::notice title=a-Shell test::$(awk '{printf "%s%%0A", $0}' "$p")"; done
           grep -q 'QUEUED ashellmini:ls' "$out" && ! grep -q 'QUEUED ashellmini:ios6' "$out" && grep -q 'TEST DONE PASS' "$out"

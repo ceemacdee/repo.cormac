@@ -68,7 +68,7 @@ def first():
     p.tell("say('brightness',{value:.2});say('brightness',{value:.8})")
     time.sleep(1.5)
     say("brightness", True, o.main(p._look))
-    say("Apple's volume slider is there", o.main(lambda: p._volume(.4)))
+    say("Apple's volume slider", True, o.main(lambda: p._volume(.4)))         # the simulator has none
     time.sleep(1)
     say("volume", True, o.main(p._look)["volume"])
     p.tell("say('torch');say('airplay')"); time.sleep(1.5)
@@ -87,8 +87,9 @@ def first():
     say("Face ID without a declaration", True, {"allowed": can, "kind": o.main(lambda: o.call(o.LONG_, c, "biometryType"))})
     p.tell("say('unlock')"); time.sleep(3)
     print("SHOT unlock", flush=True)
-    a = until(lambda: next((m for m in seen if m.get("cmd") == "asked"), None), 9)
+    a = until(lambda: next((m for m in seen if m.get("cmd") == "asked"), None), 25)
     say("unlock asked and the app is still alive", bool(ask(p, "1")), a)
+    print("SHOT after", flush=True); time.sleep(4)
     time.sleep(1)
     p.tell("say('quit')")
 

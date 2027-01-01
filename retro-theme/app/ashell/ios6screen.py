@@ -14,6 +14,7 @@ ENDED = os.path.join(FOLDER, "ended")
 # What iOS can call back into is never let go: it may still be called after this program has ended.
 kept = vars(ctypes).setdefault("_ios6_kept", [])
 current = None
+REFUSED = (-1, -2, -3, -4, -8, -9)        # LAError: failed, cancelled in some way, or too many tries
 
 
 def log(text):
@@ -150,7 +151,7 @@ class Phone:
         self.inbox = queue.Queue()
         self.want = want
         self.web = self.screen = self.slider = self.route = self.maker = None
-        self.hooked = None
+        self.hooked = self.asked = None
         self.ready = self.torch = self.back = False
         self.place, self.left, self.opened_at, self.told, self.heard = "lock", None, 0.0, None, time.monotonic()
         mini = os.environ.get("APPNAME") == "a-Shell-mini"
@@ -190,6 +191,8 @@ class Phone:
                 self.handle(m)
             except Exception as e:
                 log("%s: %r" % (m.get("cmd"), e))
+        if self.asked and time.monotonic() - self.asked > 40:       # no answer at all: the slider goes back
+            self.inbox.put({"cmd": "asked", "ok": False, "code": -4})
         try:
             self._update()
         except Exception as e:
@@ -208,10 +211,14 @@ class Phone:
         elif cmd == "place":
             self.place = m.get("value", "lock")
         elif cmd == "unlock":
+            self.asked = time.monotonic()
             self.o.main(self._ask)
         elif cmd == "asked":
             log("unlock: %s %s" % (m["ok"], m["code"]))
-            self.tell("window.ios6.%s()" % ("unlocked" if m["ok"] else "denied"))
+            self.asked = None
+            # This lock guards nothing, so it only stays shut when a person was turned down or cancelled, not when iOS
+            # couldn't ask at all.
+            self.tell("window.ios6.%s()" % ("denied" if not m["ok"] and m["code"] in REFUSED else "unlocked"))
         elif cmd == "home":
             self.o.main(lambda: self.o.call(None, self._app(), "suspend"))
         elif cmd == "open":

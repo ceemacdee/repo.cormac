@@ -7,6 +7,15 @@ The pictures are not in this public repository. They go in `retro-theme/my-app/`
 `art/` (wallpaper, control centre, button states, 17 battery levels, `config.js` with the carrier name)
 and the app icon. They are added to the built app afterwards, before it is signed and installed.
 
+## Without signing in to Apple
+
+`ashell/` runs the same page inside a-Shell or a-Shell mini (free, App Store), so nothing is signed or renewed.
+`python3 ashell/pack.py <art folder> iOS6.pyz` makes one file. In a-Shell, `python3 iOS6.pyz` installs it and adds the
+`ios6` command (`ios6 control` for the control centre). Holding the clock for two seconds goes back to a-Shell.
+Music buttons need the shortcuts `Play Pause`, `Next Song` and `Previous Song` there. Problems are written to
+`ios6-log.txt` in a-Shell's folder. `ashell/test/` is a stand-in for a-Shell that
+`.github/workflows/ios6-ashell.yml` runs in the iPhone simulator.
+
 ## What it can and cannot do
 
 - iOS does not let any app replace the real Lock Screen or Control Centre. This is a second lock screen and a
