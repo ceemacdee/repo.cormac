@@ -43,7 +43,7 @@ jobs:
           xcrun simctl spawn "$id" pluginkit -mAv 2>/dev/null | grep -i retro | sed 's/^/TEST known to iOS: /'
           xcrun simctl listapps "$id" | grep -A3 -i 'retro.theme' | head -20
           [ ${{ matrix.test }} = testSlide ] || exit 0
-          for s in lock slide; do xcrun simctl launch --terminate-running-process "$id" retro.theme.ios6 -selftest $s -charging YES >/dev/null; sleep 7; xcrun simctl io "$id" screenshot "$RUNNER_TEMP/$s.png" >/dev/null 2>&1
+          for s in lock slide; do xcrun simctl launch --terminate-running-process "$id" retro.theme.ios6 -selftest $s -charging YES >/dev/null; sleep 20; xcrun simctl io "$id" screenshot "$RUNNER_TEMP/$s.png" >/dev/null 2>&1
             sips -s format jpeg -s formatOptions 80 "$RUNNER_TEMP/$s.png" --out "$RUNNER_TEMP/$s.jpg" >/dev/null; base64 -i "$RUNNER_TEMP/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done; true
       - name: Slide it
         working-directory: retro-theme/touch-test

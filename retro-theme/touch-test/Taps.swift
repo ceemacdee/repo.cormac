@@ -264,11 +264,15 @@ final class Taps: XCTestCase {
         let there = app.state != .runningForeground && app.state != .notRunning
         print("TAP a whole slide: \(there ? "ok   " : "WRONG") (state \(app.state.rawValue))"); XCTAssert(there)
         app.activate(); sleep(3); photo("again"); XCTAssertNotEqual(app.state, .notRunning)
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4)
+        print("TAP locked again, and a second slide: \(app.state != .runningForeground ? "ok   " : "WRONG")"); XCTAssertNotEqual(app.state, .runningForeground)
     }
 
     /// Puts the button on iOS's own Lock Screen the way a person does, then uses it.
     func testLocked() {
-        app.launch(); sleep(3); row("Turn On Slide to Unlock").tap(); sleep(2); answer(); sleep(1); photo("1-on")
+        app.launch(); answer(); let on = row("Turn On Slide to Unlock")
+        guard on.waitForExistence(timeout: 40) else { photo("1-nothing"); return XCTFail("no setup screen") }
+        on.tap(); sleep(3); answer(); sleep(2); photo("1-on")
         let lock = NSSelectorFromString("pressLockButton")
         XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("2-locked")
         func names(_ step: String) { print("SEEN \(step): " + home.buttons.allElementsBoundByIndex.prefix(45).map { "\($0.label)|\($0.identifier)@\(Int($0.frame.midX)),\(Int($0.frame.midY))" }.joined(separator: "; ")) }

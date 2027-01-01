@@ -105,7 +105,13 @@ struct SlideScreen: View {
         guard !busy else { return }
         busy = true
         Task { @MainActor in
-            if await unlock() { withAnimation(.easeIn(duration: 0.32)) { open = true } } else { back() }
+            if await unlock() {
+                withAnimation(.easeIn(duration: 0.32)) { open = true }
+                // iOS can keep this screen for the next time, which has to begin locked again.
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                x = 0
+                open = false
+            } else { back() }
             busy = false
         }
     }
