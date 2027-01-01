@@ -76,7 +76,7 @@ try {
   const page = await browser.newPage();
   const show = async (html, width, height) => {
     await page.setViewportSize({ width, height });
-    await page.setContent(`<style>*{margin:0;box-sizing:border-box}body{background:#000}svg,img{display:block}</style>${html}`);
+    await page.setContent(`<!doctype html><style>*{margin:0;box-sizing:border-box}body{background:#000}svg,img{display:block}</style>${html}`);
     await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
   };
   const shoot = async (html, width, height, path) => {
