@@ -83,8 +83,9 @@ The published lists are several years old, so even profile 2 may have a few icon
 likeliest are Snapchat (one reader reported its link stopped working) and Microsoft Authenticator.
 
 ## Change icons or names
-- **Use your own icon:** put a square PNG in `my-icons/`, named after the `id` in `apps.json`
-  (for example `my-icons/camera.png`).
+- **Use your own icons:** put square PNGs in `my-icons/`, named after the `id` in `apps.json`
+  (for example `my-icons/camera.png`), then rebuild. The result goes in `my-dist/` and holds only
+  your icons. Git ignores both folders, so your icons are not published with this repository.
 - **Use icon sheets from an image generator:** paste `sheets/prompt-1.txt`, `-2` and `-3` into it, save
   the three pictures, then run `node retro-theme/sheets.mjs cut 1 <picture>` for each sheet. It fills
   `my-icons/`. Edit `sheets/sheets.json` and run `node retro-theme/sheets.mjs` to change the prompts.

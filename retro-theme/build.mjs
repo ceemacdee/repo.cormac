@@ -1,6 +1,7 @@
 // Renders the artwork and packs it into installable iPhone profiles.
 //   node retro-theme/build.mjs
-// Put your own square PNG in my-icons/<id>.png to use it instead of the built-in art.
+// With your own square PNGs in my-icons/<id>.png it builds only those icons, into my-dist/.
+// Otherwise it builds every icon from the built-in art, into dist/.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,20 +11,24 @@ import { homeWallpaper, iconIds, iconSvg, lockWallpaper } from './icons.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
-const dist = join(here, 'dist');
 const mine = join(here, 'my-icons');
 const ICON = 256; // drawn at about 192 px on this phone; Apple recommends at most 400
-const { pages, test } = JSON.parse(readFileSync(join(here, 'apps.json'), 'utf8'));
-const all = pages.flatMap((s) => s.apps);
+const { pages: allPages, test, myTest } = JSON.parse(readFileSync(join(here, 'apps.json'), 'utf8'));
+const everything = allPages.flatMap((s) => s.apps);
 
 const ids = new Set();
-for (const a of all) {
+for (const a of everything) {
   if (!iconIds.includes(a.id)) throw new Error(`apps.json lists "${a.id}" but it has no artwork`);
   if (ids.has(a.id)) throw new Error(`apps.json lists "${a.id}" twice`);
   if (!['listed', 'try', 'shortcut'].includes(a.link)) throw new Error(`"${a.id}" has an unknown link type`);
   if ((a.link === 'shortcut') === Boolean(a.url)) throw new Error(`"${a.id}" needs a url, or link "shortcut", not both`);
   ids.add(a.id);
 }
+const isMine = (a) => existsSync(join(mine, `${a.id}.png`));
+const own = everything.some(isMine);
+const dist = join(here, own ? 'my-dist' : 'dist');
+const pages = allPages.map((s) => ({ ...s, apps: s.apps.filter((a) => !own || isMine(a)) })).filter((s) => s.apps.length);
+const all = pages.flatMap((s) => s.apps);
 const linkFor = (a) => a.url ?? `shortcuts://run-shortcut?name=${encodeURIComponent(`Open ${a.now}`)}`;
 
 rmSync(dist, { recursive: true, force: true });
@@ -80,14 +85,10 @@ try {
   };
 
   const pngs = {};
-  const swapped = [];
   for (const a of all) {
-    const own = join(mine, `${a.id}.png`);
-    let art = iconSvg(a.id).replace('<svg ', `<svg width="${ICON}" height="${ICON}" `);
-    if (existsSync(own)) {
-      art = `<img width="${ICON}" height="${ICON}" style="object-fit:cover" src="data:image/png;base64,${readFileSync(own).toString('base64')}">`;
-      swapped.push(a.id);
-    }
+    const art = own
+      ? `<img width="${ICON}" height="${ICON}" style="object-fit:cover" src="data:image/png;base64,${readFileSync(join(mine, `${a.id}.png`)).toString('base64')}">`
+      : iconSvg(a.id).replace('<svg ', `<svg width="${ICON}" height="${ICON}" `);
     pngs[a.id] = await shoot(art, ICON, ICON, join(dist, 'icons', `${a.id}.png`));
   }
 
@@ -96,12 +97,12 @@ try {
 
   const kind = (k) => all.filter((a) => a.link === k);
   const sets = [
-    ['test', '1-test', 'Brasswork 1: test', 'Three test icons. Remove this profile to remove them.', test.map((id) => all.find((a) => a.id === id))],
+    ['test', '1-test', 'Brasswork 1: test', 'Three test icons. Remove this profile to remove them.', (own ? myTest : test).map((id) => all.find((a) => a.id === id)).filter(Boolean)],
     ['listed', '2-ready', 'Brasswork 2: ready', 'Icons whose app links are published. Remove this profile to remove them.', kind('listed')],
     ['try', '3-try', 'Brasswork 3: try', 'Icons whose app links are unproven. Remove this profile to remove them.', kind('try')],
     ['shortcut', '4-needs-shortcuts', 'Brasswork 4: shortcuts', 'Icons that each run a one-step shortcut. Remove this profile to remove them.', kind('shortcut')],
   ];
-  for (const [set, file, title, about, list] of sets) writeFileSync(join(dist, `${file}.mobileconfig`), profile(set, title, about, list, pngs));
+  for (const [set, file, title, about, list] of sets) if (list.length) writeFileSync(join(dist, `${file}.mobileconfig`), profile(set, title, about, list, pngs));
 
   // One picture of every page, in the order the apps sit on the phone.
   const mark = { listed: '', try: '<i>?</i>', shortcut: '<i>S</i>' };
@@ -113,7 +114,7 @@ try {
     ${pages.map((s) => `<section><h2>${esc(s.name)}</h2><div>${s.apps.map(cell).join('')}</div></section>`).join('')}`, 2110, 700);
   await page.screenshot({ path: join(dist, 'preview-icons.png'), fullPage: true });
 
-  console.log(`${all.length} icons; ${sets.map(([, f, , , x]) => `${f}: ${x.length}`).join(', ')}; from my-icons: ${swapped.join(', ') || 'none'}`);
+  console.log(`${all.length} icons; ${sets.map(([, f, , , x]) => `${f}: ${x.length}`).join(', ')}; in ${own ? 'my-dist' : 'dist'}/`);
 } finally {
   await browser.close();
 }

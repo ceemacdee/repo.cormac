@@ -1,0 +1,4 @@
+# Your own icons stay on your machine: this repository is public.
+/my-icons/*
+!/my-icons/README.md
+/my-dist/

@@ -133,5 +133,6 @@
       ]
     }
   ],
-  "test": ["calendar", "youtube", "piano"]
+  "test": ["calendar", "youtube", "piano"],
+  "myTest": ["claude", "chatgpt", "piano"]
 }
