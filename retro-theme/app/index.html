@@ -107,10 +107,12 @@ knob.addEventListener('pointermove', e => { if (from !== null) slide(e.clientX -
 const drop = () => { if (from === null) return; from = null; if (x > end - 3) { slide(end); busy = true; say('unlock'); } else slide(0, true); };
 knob.addEventListener('pointerup', drop); knob.addEventListener('pointercancel', drop);
 $('#camera').addEventListener('click', () => say('open', { url: 'camera://' }));
+// holding the clock for two seconds goes back to a-Shell, where the screens run in it
+{ let t; $('#time').addEventListener('pointerdown', () => t = setTimeout(() => say('quit'), 2000)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('#time').addEventListener(n, () => clearTimeout(t)); }
 function relock() { busy = false; from = null; document.body.classList.remove('open'); slide(0); }
 
 // ---- control centre
-const run = name => { const back = f => encodeURIComponent('ios6theme://control' + (f ? '?undo=' + encodeURIComponent(name) : ''));
+const run = name => { const back = f => encodeURIComponent((window.ios6back ?? 'ios6theme://control') + (f ? '?undo=' + encodeURIComponent(name) : ''));
   say('open', { url: `shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent(name)}&x-success=${back()}&x-cancel=${back(1)}&x-error=${back(1)}` }); };
 const open = url => say('open', { url }), control = $('#control');
 // id, centre x, centre y, radius, what it does, picture of its other state ('' = it has none)
@@ -169,6 +171,7 @@ function state(s) {
   $('#torch').classList.toggle('flip', phone.torch);
 }
 function show(where, undo) {
+  say('place', { value: where });
   control.classList.toggle('on', where === 'control'); if (where === 'lock') relock();
   const b = undo && buttons.find(b => b[4] === undo); if (b && b[5]) flip(b[0], !flips[b[0]]);
 }

@@ -1,0 +1,63 @@
+name: iOS 6 in a-Shell
+on:
+  push:
+    branches: [claude/optimistic-heisenberg-xsmf55]
+    paths: [retro-theme/app/ashell/**, .github/workflows/ios6-ashell.yml]
+concurrency:
+  group: ios6-ashell
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build a stand-in for a-Shell
+        working-directory: retro-theme/app/ashell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid'])"); echo "$id" > "$RUNNER_TEMP/id"; xcrun simctl boot "$id" || true) &
+          cd "$RUNNER_TEMP"
+          tag=$(gh release list -R beeware/Python-Apple-support -L 40 --json tagName -q '.[].tagName' | grep '^3\.13' | head -1); echo "$tag"
+          gh release download "$tag" -R beeware/Python-Apple-support -p '*iOS*' -O py.tgz; mkdir py; tar xzf py.tgz -C py
+          slice=$(dirname "$(find py -type d -path '*simulator*' -name Python.framework | head -1)"); ls "$slice"; find py -maxdepth 3 | head -30
+          app=$RUNNER_TEMP/Host.app; mkdir -p "$app/Frameworks" "$app/python/lib"
+          cp -R "$slice/Python.framework" "$app/Frameworks/"
+          lib=$(find py -type d -name python3.13 -path '*simulator*' | grep -v -i headers | grep -v include | head -1); [ -n "$lib" ] || lib=$(find py -type d -name python3.13 | grep -v include | head -1); echo "$lib"
+          cp -R "$lib" "$app/python/lib/"; rm -rf "$app/python/lib/python3.13/test"
+          if [ ! -d "$app/python/lib/python3.13/encodings" ]; then cp -R "$(dirname "$(find py -type d -name encodings | head -1)")/" "$app/python/lib/python3.13/"; fi
+          if [ ! -d "$app/python/lib/python3.13/lib-dynload" ]; then cp -R "$(find py -type d -name lib-dynload -path '*arm64*' | head -1)" "$app/python/lib/python3.13/"; fi
+          find "$app/python" -name '_ctypes*'
+          cd "$GITHUB_WORKSPACE/retro-theme/app/ashell"
+          python3 pack.py - "$app/iOS6.pyz"; cp test/drive.py test/Info.plist "$app/"
+          xcrun -sdk iphonesimulator clang -fobjc-arc -fmodules -target arm64-apple-ios16.0-simulator -F "$app/Frameworks" -framework Python -framework UIKit -framework Foundation -Wl,-rpath,@executable_path/Frameworks test/host.m -o "$app/Host"
+          codesign -s - -f --deep "$app" || true
+          wait
+      - name: Run it
+        run: |
+          set -uo pipefail
+          id=$(cat "$RUNNER_TEMP/id"); mkdir -p "$RUNNER_TEMP/shots"; out=$RUNNER_TEMP/out.txt
+          xcrun simctl bootstatus "$id" -b > /dev/null
+          xcrun simctl spawn "$id" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 || true
+          xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit.enrollmentChanged || true
+          xcrun simctl install "$id" "$RUNNER_TEMP/Host.app"
+          (xcrun simctl launch --console-pty "$id" retro.theme.host > "$out" 2>&1 &)
+          for shot in lock control unlock; do
+            for i in $(seq 60); do grep -q "SHOT $shot" "$out" && break; grep -q 'TEST DONE' "$out" && break; sleep 1; done
+            xcrun simctl io "$id" screenshot "$RUNNER_TEMP/shots/$shot.png" > /dev/null 2>&1
+            if [ $shot = unlock ]; then sleep 1; xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit_Sim.pearl.match; fi
+          done
+          for i in $(seq 45); do grep -q 'TEST DONE' "$out" && break; sleep 1; done
+          cat "$out"
+          grep -E 'TEST|QUEUED|Error|unlock|stopped' "$out" | tr -d '\r' | cut -c1-180 | split -l 9 - "$RUNNER_TEMP/part."
+          for p in "$RUNNER_TEMP"/part.*; do echo "::notice title=a-Shell test::$(awk '{printf "%s%%0A", $0}' "$p")"; done
+          grep -q 'QUEUED ashellmini:ls' "$out" && ! grep -q 'QUEUED ashellmini:ios6' "$out" && grep -q 'TEST DONE PASS' "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ashell-screenshots
+          path: ${{ runner.temp }}/shots/*.png
