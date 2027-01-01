@@ -218,14 +218,14 @@ final class Taps: XCTestCase {
 
     /// Renames and hides an icon by hand, then does the same through Claude's buttons.
     func testIcons() {
+        app.launchArguments = ["-clipboard", "Here:\n```\n{\"rename\":{\"maps\":\"From Claude\"},\"show\":[\"calendar\"]}\n```"]
         app.launch(); sleep(4); answer()
         row("Change the Icons").tap(); sleep(3); check("the icons open"); photo("icons")
         XCTAssert(row("TMaps").exists); row("TMaps").tap(); sleep(1); photo("chosen")
-        let name = app.webViews.textFields.firstMatch; name.tap(); sleep(1); name.typeText(" 2"); row("Save").tap(); check("renamed")
+        let name = app.webViews.textFields.firstMatch; name.tap(); sleep(1); name.typeText("TMaps 2"); row("Save").tap(); check("renamed")
         XCTAssert(row("TMaps 2").exists, "renamed"); row("TCalendar").tap(); sleep(1); row("Hide").tap(); check("hidden"); photo("hidden")
         row("Done").tap(); sleep(3)
         row("Copy for Claude").tap(); check("copied"); XCTAssert(row("Copy for Claude Copied").exists || row("Copy for Claude").label.contains("Copied"), "copied")
-        UIPasteboard.general.string = "Here:\n```\n{\"rename\":{\"maps\":\"From Claude\"},\"show\":[\"calendar\"]}\n```"
         row("Paste from Claude").tap(); check("pasted"); photo("pasted"); print("TAP     \(row("Paste from Claude").label)")
         XCTAssert(row("Paste from Claude").label.contains("Changed"), "pasted")
         row("Change the Icons").tap(); sleep(3); XCTAssert(row("From Claude").exists, "changed by Claude"); XCTAssert(row("TCalendar").exists); photo("changed")
