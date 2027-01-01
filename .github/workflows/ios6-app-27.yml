@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
-    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', retro-theme/touch-test/**, .github/workflows/ios6-app-27.yml]
+    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', retro-theme/touch-test/**, retro-theme/widget/**, .github/workflows/ios6-app-27.yml]
 concurrency:
   group: ios6-app-27
   cancel-in-progress: true
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [testSetup, testControl, testSlideAndButtons]
+        test: [testSetup, testControl, testSlideAndButtons, testIcons, testChange]
         code: [now] # "before" is the version that ended at the first touch; this test does see it
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +36,7 @@ jobs:
               best = [n for p in (r'iPhone \d+e$', r'iPhone \d+ Pro$', r'iPhone \d+$') for n in sorted(names, reverse=True) if re.match(p, n)]
               if best: print(names[best[0]]); break")
           echo "id=$id" >> "$GITHUB_ENV"; xcodebuild -version; xcrun simctl list devices | grep -E "^--|$id" | grep -B1 "$id"
-          mkdir -p parts/web; cp ../app/index.html ../app/setup.html parts/web/; cp ../app/Info.plist parts/; python3 ../app/ashell/test/colours.py parts/web/art; python3 ../app/test/setup.py parts/setup
+          bash parts.sh
           xcrun simctl boot "$id" || true
       - name: Touch every button
         working-directory: retro-theme/touch-test
@@ -70,9 +70,9 @@ jobs:
           echo "$id" > "$RUNNER_TEMP/id"
           (xcrun simctl boot "$id" || true) &
           sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web"
-          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift Setup.swift -o "$sim/Retro"
-          sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html setup.html "$sim/web/"
-          python3 ashell/test/colours.py "$sim/web/art"; python3 test/setup.py "$sim/setup"
+          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift Setup.swift Home.swift ../widget/Layout.swift -o "$sim/Retro"
+          sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html setup.html home.html "$sim/web/"
+          python3 ashell/test/colours.py "$sim/web/art"; python3 test/setup.py "$sim/setup" "$RUNNER_TEMP/widget"
           wait
       - name: Try it
         env:
@@ -110,10 +110,8 @@ jobs:
           shot again
           elif [ $PART = setup ]; then
           start setup; say "the setup screen opens first" $?; sleep 2; shot setup
-          until_ 20 'SELFTEST icons at http' "$T/setup.txt"; say "the icons are offered" $?
-          url=$(grep -o 'http://127[^ ]*mobileconfig' "$T/setup.txt" | head -1); sleep 5; shot safari
-          curl -sS -m 10 -D "$T/head" -o "$T/got" "$url"; cmp "$T/got" "$T/sim/Retro.app/setup/icons.mobileconfig" && grep -qi 'x-apple-aspen-config' "$T/head"; say "Safari gets them whole, with the app behind it" $?
-          [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "${url%/*}/other")" = 404 ]; say "and nothing else" $?
+          curl -sS -m 10 http://127.0.0.1:47606/layout.json | python3 -c "import json, sys; assert json.load(sys.stdin)['size'] == 60"; say "the widget can ask for the icons" $?
+          [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:47606/other)" = 404 ]; say "and for nothing else" $?
           start open; for i in $(seq 30); do grep -q 'SELFTEST left' "$T/open.txt" && break; sleep 1; done; sleep 2; shot opened; grep -q "isn't there: false" "$T/open.txt"; say "knows when an app isn't there" $?
           grep -q 'SELFTEST left' "$T/open.txt" && ! grep -q 'by shortcut' "$T/open.txt"; say "opens the right one of several, with no shortcut" $?
           xcrun simctl terminate "$id" com.apple.Preferences; xcrun simctl terminate "$id" retro.theme.ios6; sleep 1

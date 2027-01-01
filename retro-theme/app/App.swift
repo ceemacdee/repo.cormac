@@ -22,7 +22,7 @@ struct RetroApp: App {
         .onChange(of: phase) { now in
             switch now {
             case .background: Phone.shared.left()
-            case .active: Phone.shared.stay.start(); Phone.shared.update(); SelfTest.back(Phone.shared)
+            case .active: Phone.shared.stay.start(); Home.shared.start(); Phone.shared.update(); SelfTest.back(Phone.shared)
             default: break
             }
         }
@@ -89,6 +89,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
         UIDevice.current.isBatteryMonitoringEnabled = true
         stay.start()
+        Home.shared.start()
         volumeWatch = AVAudioSession.sharedInstance().observe(\.outputVolume) { [weak self] _, _ in
             DispatchQueue.main.async { self?.update() }
         }
@@ -106,8 +107,8 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     private func load(_ name: String) {
         ready = false
         guard let page = Bundle.main.url(forResource: name, withExtension: "html", subdirectory: "web") else { return }
-        web.scrollView.isScrollEnabled = name == "setup"
-        web.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
+        web.scrollView.isScrollEnabled = name != "index"
+        web.loadFileURL(page, allowingReadAccessTo: Bundle.main.bundleURL)
     }
 
     // MARK: setting up
@@ -116,12 +117,12 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         let tell = { (words: String) in self.web.evaluateJavaScript("window.setup('\(what)', '\(words)'); null") }
         switch what {
         case "ready": SelfTest.setup(self)
-        case "icons":
-            server?.start { url in
-                SelfTest.note("icons at \(url?.absoluteString ?? "nowhere")")
-                guard let url else { return tell("Try again") }
-                UIApplication.shared.open(url)
-            }
+        case "icons": load("home")
+        case "copy":
+            UIPasteboard.general.string = Home.shared.forClaude
+            tell("Copied")
+        case "paste": tell(Home.shared.fromClaude(UIPasteboard.general.string))
+        case "undo": tell(Home.shared.undo() ? "Undone" : "Nothing to undo")
         case "wallpaper": Wallpaper.save(part("wallpaper.png")) { tell($0 ? "Saved" : "Not allowed") }
         case "nudge": stay.askToNudge { tell($0 ? "On" : "Off") }
         case "done":
@@ -132,7 +133,20 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 
     private func part(_ name: String) -> URL? { Bundle.main.url(forResource: name, withExtension: nil, subdirectory: "setup") }
-    private lazy var server = IconServer(file: part("icons.mobileconfig"))
+
+    /// Shows the icons on the page where they are changed, and keeps what it changes.
+    private func icons(_ what: String, _ text: String?) {
+        switch what {
+        case "set": if let new = Layout.read(text.map { Data($0.utf8) }) { Home.shared.set(new) }; return
+        case "done": return load("setup")
+        case "undo": _ = Home.shared.undo()
+        case "reset": Home.shared.reset()
+        default: break
+        }
+        let list: [Any] = [String(decoding: Home.shared.layout.data, as: UTF8.self), (Home.widget?.appendingPathComponent("icons/").absoluteString ?? "")]
+        guard let data = try? JSONSerialization.data(withJSONObject: list) else { return }
+        web.evaluateJavaScript("window.layout(...\(String(decoding: data, as: UTF8.self))); null")
+    }
 
     // MARK: what the page asks for
 
@@ -156,6 +170,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         case "music": control(body["do"] as? String ?? "")
         case "airplay": press(in: routeView)
         case "setup": setUp(body["do"] as? String ?? "")
+        case "layout": icons(body["do"] as? String ?? "", body["layout"] as? String)
         case "quit": load("setup")
         default: break
         }

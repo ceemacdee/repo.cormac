@@ -3,6 +3,7 @@
 require 'xcodeproj'
 Dir.chdir(__dir__)
 project = Xcodeproj::Project.new('Taps.xcodeproj')
+shared = project.main_group.new_file('../widget/Layout.swift') # the app, the widget and the tests all use it
 app = project.new_target(:application, 'Retro', :ios, '16.0', nil, :swift)
 taps = project.new_target(:ui_test_bundle, 'Taps', :ios, '16.0', nil, :swift)
 taps.add_dependency(app)
@@ -11,9 +12,14 @@ app.add_dependency(icons)
 inside = app.new_copy_files_build_phase('Embed the widget')
 inside.symbol_dst_subfolder_spec = :plug_ins
 inside.add_file_reference(icons.product_reference, true)
-icons.add_file_references([project.main_group.new_file('../widget/Trial.swift')])
-app.add_file_references(%w[../app/App.swift ../app/Setup.swift].map { |f| project.main_group.new_file(f) })
-taps.add_file_references([project.main_group.new_file('Taps.swift')])
+icons.add_file_references([project.main_group.new_file('../widget/Icons.swift'), shared])
+{ 'parts/icons' => 'folder', 'parts/layout.json' => 'text.json' }.each do |path, type|
+  file = project.main_group.new_file(path)
+  file.last_known_file_type = type
+  icons.resources_build_phase.add_file_reference(file)
+end
+app.add_file_references(%w[../app/App.swift ../app/Setup.swift ../app/Home.swift].map { |f| project.main_group.new_file(f) } + [shared])
+taps.add_file_references([project.main_group.new_file('Taps.swift'), shared])
 %w[parts/web parts/setup].each do |folder|
   file = project.main_group.new_file(folder)
   file.last_known_file_type = 'folder'

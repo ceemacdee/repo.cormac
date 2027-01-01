@@ -10,7 +10,7 @@ final class Taps: XCTestCase {
 
     /// Apple's own questions: say yes, as a person would.
     func answer() {
-        for name in ["Allow", "Allow Full Access", "OK", "Open"] {
+        for name in ["Allow", "Allow Full Access", "Allow Paste", "OK", "Open"] {
             for place in [home, app] where place.buttons[name].exists { place.buttons[name].firstMatch.tap(); return }
         }
     }
@@ -34,43 +34,6 @@ final class Taps: XCTestCase {
         let format = UIGraphicsImageRendererFormat(); format.scale = 1
         let small = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.6) { _ in full.draw(in: CGRect(origin: .zero, size: size)) }
         for line in small.base64EncodedString(options: .lineLength64Characters).split(whereSeparator: \.isNewline) { print("PHOTO \(name) \(line)") }
-    }
-
-    /// Safari comes up over the app, sometimes only after a few seconds. Say yes there, then go back to the app.
-    /// A Safari that was never opened before may show its welcome instead, so this tries twice, as a person would.
-    func icons(_ button: XCUIElement) {
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        // Whoever draws the question: Safari itself, iOS, or one of Safari's helpers.
-        let places = [safari, home] + ["com.apple.SafariViewService", "com.apple.Preferences"].map { XCUIApplication(bundleIdentifier: $0) }
-        var allow = safari.buttons["Allow"].firstMatch
-        var asked = false
-        for attempt in 1...2 where !asked {
-            if attempt == 2 { app.activate(); sleep(2); button.tap() }
-            let opened = safari.wait(for: .runningForeground, timeout: 40)
-            print("TAP \(opened ? "ok   " : "MISSING") Safari opens for the icons, try \(attempt)"); XCTAssert(opened, "Safari")
-            for _ in 0..<12 where !asked {
-                sleep(1)
-                for place in places where !asked && place.state != .notRunning && place.buttons["Allow"].firstMatch.exists {
-                    allow = place.buttons["Allow"].firstMatch; asked = true; print("TAP     the question is drawn by \(place)")
-                }
-            }
-            photo("question\(attempt)")
-            print("TAP \(asked ? "ok   " : "NOT YET") Safari asks to download the icons, try \(attempt)")
-            if !asked {
-                for line in safari.debugDescription.split(separator: "\n") where line.contains("127.0") || line.contains("http") || line.contains("Address") || line.contains("annot") || line.contains("StaticText") {
-                    print("TAP     Safari: \(line.trimmingCharacters(in: .whitespaces).prefix(220))")
-                }
-            }
-        }
-        if asked { allow.tap() } else {
-            // Where the button is in the photo, whether the test tool can see it or not.
-            safari.coordinate(withNormalizedOffset: CGVector(dx: 0.837, dy: 0.521)).tap()
-        }
-        sleep(3); photo("allowed")
-        let said = NSPredicate(format: "label CONTAINS[c] 'profile' AND label CONTAINS[c] 'settings'")
-        let took = places.filter { $0.state != .notRunning }.contains { $0.descendants(matching: .any).matching(said).firstMatch.waitForExistence(timeout: 8) }
-        print("TAP \(took ? "ok   " : "MISSING") the icons are downloaded, ready in Settings"); XCTAssert(took, "profile")
-        app.activate(); sleep(2); check("back from Safari")
     }
 
     /// Installs the icons of clips.py the way a person does, then touches each. The film of it shows what every way looks like.
@@ -181,16 +144,44 @@ final class Taps: XCTestCase {
 
     func testSetup() {
         app.launch(); sleep(4)
-        for name in ["Save to Photos", "Show the iOS 6 Lock Screen", "Install the Icons", "Done"] {
+        for name in ["Save to Photos", "Show the iOS 6 Lock Screen", "Copy for Claude", "Undo the Last Change", "Done"] {
             let button = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             guard button.waitForExistence(timeout: 8) else { print("TAP MISSING \(name)"); XCTFail(name); continue }
-            button.tap()
-            if name == "Install the Icons" { icons(button) } else { check(name) }
+            button.tap(); check(name)
         }
         let gone = !app.webViews.buttons["Done"].exists
         print("TAP \(gone ? "ok   " : "MISSING") the lock screen replaces the setup screen")
         XCTAssert(gone, "Done")
         tap(355, 760, "lock screen: camera")
+    }
+
+    func row(_ name: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
+
+    /// What an answer from Claude does to the icons. Nothing on the screen is needed for this.
+    func testChange() {
+        let old = Layout(icons: ["a", "b", "c"].map { Icon(id: $0, name: $0.uppercased() + "pp", link: nil, apps: nil, hidden: nil) })
+        let answer = "Sure!\n```json\n{\u{201C}order\u{201D}:[\"c\",\"App\"],\"hide\":[\"b\"],\"rename\":{\"a\":\"Apple\"},\"link\":{\"c\":\"maps://\",\"a\":\"http://x\"},\"size\":500,\"names\":false,\"show\":[\"zz\"]}\n```"
+        let (new, unknown) = old.changed(Layout.change(in: answer)!)
+        XCTAssertEqual(new.icons.map(\.id), ["c", "a", "b"]); XCTAssertEqual(new.icons.map(\.name), ["Cpp", "Apple", "Bpp"])
+        XCTAssertEqual(new.icons[0].link, "maps://"); XCTAssertNil(new.icons[1].link); XCTAssertEqual(new.page(1).map(\.id), ["c", "a"])
+        XCTAssertEqual(new.size, 70); XCTAssertFalse(new.names); XCTAssertEqual(unknown, ["zz", "http://x"]); XCTAssertEqual(Layout.read(new.data), new)
+        XCTAssertNil(Layout.change(in: "no")); XCTAssertNil(Layout.change(in: "} {")); XCTAssertEqual(old.changed(Layout.change(in: "{}")!).0, old)
+    }
+
+    /// Renames and hides an icon by hand, then does the same through Claude's buttons.
+    func testIcons() {
+        app.launch(); sleep(4); answer()
+        row("Change the Icons").tap(); sleep(3); check("the icons open"); photo("icons")
+        XCTAssert(row("TMaps").exists); row("TMaps").tap(); sleep(1); photo("chosen")
+        let name = app.webViews.textFields.firstMatch; name.tap(); sleep(1); name.typeText(" 2"); row("Save").tap(); check("renamed")
+        XCTAssert(row("TMaps 2").exists, "renamed"); row("TCalendar").tap(); sleep(1); row("Hide").tap(); check("hidden"); photo("hidden")
+        row("Done").tap(); sleep(3)
+        row("Copy for Claude").tap(); check("copied"); XCTAssert(row("Copy for Claude Copied").exists || row("Copy for Claude").label.contains("Copied"), "copied")
+        UIPasteboard.general.string = "Here:\n```\n{\"rename\":{\"maps\":\"From Claude\"},\"show\":[\"calendar\"]}\n```"
+        row("Paste from Claude").tap(); check("pasted"); photo("pasted"); print("TAP     \(row("Paste from Claude").label)")
+        XCTAssert(row("Paste from Claude").label.contains("Changed"), "pasted")
+        row("Change the Icons").tap(); sleep(3); XCTAssert(row("From Claude").exists, "changed by Claude"); XCTAssert(row("TCalendar").exists); photo("changed")
+        row("Undo").tap(); sleep(2); XCTAssert(row("TMaps 2").exists, "undone"); row("Reset").tap(); sleep(2); XCTAssert(row("TMaps").exists, "reset")
     }
 
     func testControl() {
