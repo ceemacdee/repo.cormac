@@ -18,7 +18,11 @@ func page(_ number: Int) -> some WidgetConfiguration {
         .supportedFamilies([.systemExtraLargePortrait]).contentMarginsDisabled().containerBackgroundRemovable(false)
 }
 
-struct Moment: TimelineEntry { let date = Date(), layout: Layout, number: Int }
+struct Moment: TimelineEntry {
+    let date = Date()
+    let layout: Layout
+    let number: Int
+}
 
 struct Source: TimelineProvider {
     let number: Int
