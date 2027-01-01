@@ -2,7 +2,7 @@ name: iOS 6 app
 on:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
-    paths: [retro-theme/app/**, .github/workflows/ios6-app.yml]
+    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', .github/workflows/ios6-app.yml]
 concurrency:
   group: ios6-app
   cancel-in-progress: true
@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
+    permissions:
+      contents: write
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +25,18 @@ jobs:
           xcrun -sdk iphoneos swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-ios16.0 -Xlinker -headerpad -Xlinker 0x4000 App.swift -o "$app/Retro"
           cp Info.plist "$app/"; cp index.html "$app/web/"; printf 'APPL????' > "$app/PkgInfo"
           (cd "$RUNNER_TEMP" && zip -qry Retro.ipa Payload)
+      - name: Keep the app, without the private pictures, on this branch
+        run: |
+          set -euo pipefail
+          mkdir -p retro-theme/app/built; cp "$RUNNER_TEMP/Retro.ipa" retro-theme/app/built/Retro-without-pictures.ipa
+          git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add retro-theme/app/built; git commit -qm "Built app, without pictures [skip ci]"
+          git push origin HEAD:claude/optimistic-heisenberg-xsmf55
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
       - name: Try it in the iPhone simulator
         working-directory: retro-theme/app
         run: |
@@ -38,11 +52,10 @@ jobs:
             sleep 14
             xcrun simctl io "$id" screenshot "$RUNNER_TEMP/shots/$place.png"
             cat "$RUNNER_TEMP/$place.txt"; grep -q 'SELFTEST {' "$RUNNER_TEMP/$place.txt"
+            echo "::notice title=$place::$(grep -o '{.*}' "$RUNNER_TEMP/$place.txt" | head -1)"
           done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: retro
-          path: |
-            ${{ runner.temp }}/Retro.ipa
-            ${{ runner.temp }}/shots/*.png
+          name: screenshots
+          path: ${{ runner.temp }}/shots/*.png
