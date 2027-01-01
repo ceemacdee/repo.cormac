@@ -73,7 +73,7 @@ final class Taps: XCTestCase {
         app.activate(); sleep(2); check("back from Safari")
     }
 
-    /// Installs the six icons of clips.py the way a person does, then touches each. The film of it shows what every way looks like.
+    /// Installs the icons of clips.py the way a person does, then touches each. The film of it shows what every way looks like.
     func testWays() {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         app.launch(); sleep(4); answer(); XCUIDevice.shared.press(.home); sleep(2)
@@ -88,7 +88,7 @@ final class Taps: XCTestCase {
         let row = settings.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Profile Downloaded'")).firstMatch
         if row.waitForExistence(timeout: 8) { row.tap() } else {
             settings.staticTexts["General"].firstMatch.tap(); sleep(2); settings.swipeUp(); sleep(1)
-            settings.staticTexts["VPN & Device Management"].firstMatch.tap(); sleep(2); settings.staticTexts["Six ways"].firstMatch.tap()
+            settings.staticTexts["VPN & Device Management"].firstMatch.tap(); sleep(2); settings.staticTexts["Ways"].firstMatch.tap()
         }
         sleep(3); photo("profile")
         for n in 1...5 {
@@ -97,16 +97,16 @@ final class Taps: XCTestCase {
             if let last = all.last(where: { $0.isHittable }) { last.tap() } else { print("TAP     buttons: \(settings.buttons.allElementsBoundByIndex.map { $0.label })") }
             sleep(3); photo("install\(n)")
         }
-        let opens = ["IdWeb": "com.apple.MobileAddressBook", "IdPlain": "com.apple.DocumentsApp", "IdNone": "com.apple.reminders", "Link": "com.apple.Preferences", "LinkPlain": "com.apple.Maps", "Through": "com.apple.mobilecal"]
-        for name in ["IdWeb", "IdPlain", "IdNone", "Link", "LinkPlain", "Through"] {
-            let wanted = XCUIApplication(bundleIdentifier: opens[name]!); wanted.terminate()
+        let opens = ["Direct": "com.apple.MobileAddressBook", "Link": "com.apple.Preferences", "LinkPlain": "com.apple.Maps", "Through": "com.apple.mobilecal"]
+        for name in ["Direct", "Link", "LinkPlain", "Through"] {
+            XCUIApplication(bundleIdentifier: opens[name]!).launch(); sleep(5) // opened before, as on a phone in use
             XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
             let icon = home.icons[name].firstMatch
             for _ in 0..<6 where !(icon.exists && icon.isHittable) { home.swipeLeft(); sleep(1) }
             guard icon.exists, icon.isHittable else { print("TAP MISSING icon \(name)"); photo("no\(name)"); continue }
-            if name == "IdWeb" { photo("icons") }
+            if name == "Direct" { photo("icons") }
             let spot = icon.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            print("TOUCH \(name) \(Date().timeIntervalSince1970)"); spot.tap(); sleep(6)
+            print("TOUCH \(name) \(Date().timeIntervalSince1970)"); spot.tap(); sleep(9)
             let front = ["com.apple.mobilesafari", "com.apple.webapp", "retro.theme.ios6", opens[name]!].filter { XCUIApplication(bundleIdentifier: $0).state == .runningForeground }
             let question = home.alerts.firstMatch.exists ? home.alerts.firstMatch.label : "none"
             print("TAP \(front.contains(opens[name]!) ? "ok   " : "WRONG") \(name): in front \(front), question: \(question)"); photo("after\(name)")
