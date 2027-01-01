@@ -387,7 +387,7 @@ enum SelfTest {
     /// `-selftest slide` puts the locked iPhone's screen in the app, to see it next to the page and to slide it.
     static func slide(in box: UIView) {
         guard place == "slide" else { return }
-        let screen = UIHostingController(rootView: SlideScreen { Phone.shared.slid(); return true })
+        let screen = UIHostingController(rootView: SlideScreen { await MainActor.run { Phone.shared.slid() }; return true })
         screen.view.frame = box.bounds
         box.addSubview(screen.view)
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { note("{slide}") }

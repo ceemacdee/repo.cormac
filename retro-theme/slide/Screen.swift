@@ -4,7 +4,8 @@ import SwiftUI
 import UIKit
 
 struct SlideScreen: View {
-    var viewfinder = false
+    /// What is behind the wallpaper: the camera on the locked iPhone, nothing in the app.
+    let behind: AnyView?
     /// Asks for Face ID. False puts the slider back.
     let unlock: () async -> Bool
 
@@ -14,12 +15,14 @@ struct SlideScreen: View {
     @State private var open = false
     @State private var power = Power.now
     private let end: CGFloat = 206.8
+    init(behind: AnyView? = nil, unlock: @escaping () async -> Bool) { self.behind = behind; self.unlock = unlock }
+
     private let changes = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         GeometryReader { all in
             ZStack(alignment: .topLeading) {
-                if viewfinder { Viewfinder().frame(width: 390, height: 844) }
+                if let behind { behind.frame(width: 390, height: 844) }
                 Art.picture("wallpaper.jpg").resizable().frame(width: 390, height: 844)
                 if power.plugged { battery.opacity(open ? 0 : 1) }
                 top.offset(y: open ? -170 : 0)

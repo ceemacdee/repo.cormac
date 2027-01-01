@@ -7,7 +7,7 @@ import SwiftUI
 @main struct Slide: LockedCameraCaptureExtension {
     var body: some LockedCameraCaptureExtensionScene {
         LockedCameraCaptureUIScene { session in
-            SlideScreen(viewfinder: true) {
+            SlideScreen(behind: AnyView(Viewfinder())) {
                 do {
                     try await session.openApplication(for: NSUserActivity(activityType: NSUserActivityTypeLockedCameraCapture))
                     return true
