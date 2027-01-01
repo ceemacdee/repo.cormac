@@ -82,6 +82,20 @@ final class Taps: XCTestCase {
         touch()
     }
 
+    /// What the Home Screen shows, and where "Both" and "Gone" lead.
+    func testLayout() {
+        XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2); photo("page1"); home.swipeLeft(); sleep(2); photo("page2")
+        print("TAP     icons: \(home.icons.allElementsBoundByIndex.filter { $0.isHittable }.map { $0.label })")
+        for name in ["Direct", "Both", "Gone"] {
+            let icon = home.icons[name].firstMatch
+            guard icon.exists, icon.isHittable else { print("TAP MISSING icon \(name)"); continue }
+            icon.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap(); sleep(8)
+            print("TAP     \(name): question: \(home.alerts.firstMatch.exists ? home.alerts.firstMatch.label : "none")"); photo("after\(name)")
+            if home.alerts.firstMatch.exists { home.alerts.buttons.firstMatch.tap(); sleep(1) }
+            XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2); home.swipeLeft(); sleep(2)
+        }
+    }
+
     /// Only if iOS didn't pick up the icons that were put in place.
     func install(_ safari: XCUIApplication, _ settings: XCUIApplication) {
         var asked = false

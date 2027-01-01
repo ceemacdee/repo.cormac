@@ -28,4 +28,6 @@ def place(name, colour, **more):
 
 if len(sys.argv) > 2:  # all of them straight into the simulator, the way iOS 27 writes them when the profile is installed
     place("Direct", (200, 30, 30), FullScreen=True, ApplicationBundleIdentifier="com.apple.MobileAddressBook")
+    place("Gone", (90, 90, 90), FullScreen=True, ApplicationBundleIdentifier="com.example.not.installed")  # an app that isn't there, or not yet
+    place("Both", (250, 120, 0), FullScreen=True, ApplicationBundleIdentifier="retro.theme.ios6", URL="ios6theme://control")  # an app and a page in it
     for name, colour, link, full in ways: place(name, colour, FullScreen=full, URL=link)
