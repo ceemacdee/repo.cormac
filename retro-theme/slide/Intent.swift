@@ -4,5 +4,10 @@ import AppIntents
 struct SlideIntent: CameraCaptureIntent {
     static let title: LocalizedStringResource = "Slide to Unlock"
     static let description = IntentDescription("Opens the iOS 6 lock screen.")
-    @MainActor func perform() async throws -> some IntentResult { .result() }
+    /// Set by the app. On an iPhone that Face ID has already unlocked, iOS opens the app instead of the locked iPhone's own screen.
+    @MainActor static var held: (() -> Void)?
+    @MainActor func perform() async throws -> some IntentResult {
+        Self.held?()
+        return .result()
+    }
 }

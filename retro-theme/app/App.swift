@@ -11,11 +11,16 @@ import WidgetKit
 @main
 struct RetroApp: App {
     @Environment(\.scenePhase) private var phase
+    @ObservedObject private var arrow = Held.shared
+
+    init() { SlideIntent.held = { Held.shared.show() } }
 
     var body: some Scene {
         WindowGroup {
-            Screen()
-                .ignoresSafeArea()
+            ZStack {
+                Screen().ignoresSafeArea()
+                if arrow.up { SlideScreen { await Held.shared.slid() } }
+            }
                 .statusBarHidden()
                 .persistentSystemOverlays(.hidden)
                 .onOpenURL { Phone.shared.opened($0) }
@@ -23,12 +28,39 @@ struct RetroApp: App {
         }
         .onChange(of: phase) { now in
             switch now {
-            case .background: Phone.shared.left()
-            case .active: ControlCenter.shared.reloadAllControls(); Phone.shared.stay.start(); // iOS waits a day before it draws a button again that once took too long
+            case .background: arrow.hide(); Phone.shared.left()
+            case .active: arrow.seen = arrow.up; ControlCenter.shared.reloadAllControls(); Phone.shared.stay.start(); // iOS waits a day before it draws a button again that once took too long
                  Home.shared.start(); Phone.shared.update(); Phone.shared.goOn(); SelfTest.back(Phone.shared)
             default: break
             }
         }
+    }
+}
+
+/// The slider, when the arrow on the Lock Screen opened the app itself. It covers whatever the app was showing, and doesn't wait for the page.
+@MainActor final class Held: ObservableObject {
+    static let shared = Held()
+    @Published private(set) var up = false
+    var seen = false
+    private var passed = Date.distantPast
+
+    func show() {
+        guard Date().timeIntervalSince(passed) > 3 else { return } // it has only just been slid, on the locked iPhone
+        up = true
+        seen = UIApplication.shared.applicationState == .active
+    }
+
+    /// Only once it has been on the screen: iOS can tell the app about the arrow before it brings it to the front.
+    func hide() { if seen { up = false; seen = false } }
+
+    func pass() { passed = Date(); up = false; seen = false }
+
+    func slid() async -> Bool {
+        guard await withCheckedContinuation({ answer in Phone.shared.unlock { answer.resume(returning: $0) } }) else { return false }
+        for wait in [0.35, 1.3] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { if UIApplication.shared.applicationState == .active { Phone.shared.goHome() } }
+        }
+        return true
     }
 }
 
@@ -171,7 +203,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             update()
             show(wanted)
             SelfTest.run(self)
-        case "unlock": unlock()
+        case "unlock": unlock { self.call($0 ? "unlocked" : "denied", []) }
         case "home": goHome()
         case "open":
             if let text = body["url"] as? String, let url = URL(string: text) { UIApplication.shared.open(url) }
@@ -203,6 +235,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     /// Opened by the slider on the locked iPhone (slide/Extension.swift). That was the unlocking, so straight on to the Home Screen.
     func slid() {
+        MainActor.assumeIsolated { Held.shared.pass() }
         passing = true
         web.isHidden = true
         if UIApplication.shared.applicationState == .active { goOn() }
@@ -241,7 +274,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     /// This lock guards nothing, so it only stays shut when a person was turned down or cancelled. When iOS couldn't ask
     /// at all it is asked once more, and then lets go, so nobody gets stuck here.
-    private func unlock(again: Bool = true) {
+    func unlock(again: Bool = true, _ done: @escaping (Bool) -> Void) {
         let refused: [LAError.Code] = [.authenticationFailed, .userCancel, .userFallback, .systemCancel, .appCancel, .biometryLockout]
         let context = LAContext()
         asking = context
@@ -252,9 +285,9 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
                 self.asking = nil
                 let couldNot = !ok && !refused.contains { $0.rawValue == code }
                 if couldNot && again {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.unlock(again: false) }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.unlock(again: false, done) }
                 } else {
-                    self.call(ok || couldNot ? "unlocked" : "denied", [])
+                    done(ok || couldNot)
                 }
             }
         }

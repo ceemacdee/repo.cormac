@@ -319,13 +319,17 @@ final class Taps: XCTestCase {
         photo(step + "-locked")
         guard it.waitForExistence(timeout: 10) else { print("TAP \(when), arrow: WRONG, not there"); return XCTFail("no arrow") }
         print("SEEN \(when) arrow: '\(it.label)' \(states())")
-        it.press(forDuration: 1); sleep(2); photo(step + "-held"); print("SEEN \(when) held: \(states())"); sleep(3); photo(step + "-held-5s"); print("SEEN \(when) held, 5 s: \(states())")
-        let shows = !(it.exists && it.isHittable)
-        print("TAP \(when), holding the arrow: \(shows ? "ok" : "WRONG, nothing came up")"); XCTAssert(shows, when)
-        let from = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: home.frame.height - 93))
-        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 260, dy: 0))); sleep(5); photo(step + "-slid")
-        let there = home.icons["Safari"].exists && home.icons["Safari"].isHittable && app.state != .runningForeground
-        print("TAP \(when), slide: \(there ? "ok" : "WRONG") (\(states()))"); XCTAssert(there, when)
+        it.press(forDuration: 1)
+        let start = Date(), knob = app.buttons["slide to unlock"].firstMatch, shows = knob.waitForExistence(timeout: 30)
+        print("SEEN \(when) held: slider after \(String(format: "%.1f", Date().timeIntervalSince(start))) s, \(states())"); photo(step + "-held")
+        print("TAP \(when), holding the arrow: \(shows ? "ok" : "WRONG, no slider")"); XCTAssert(shows, when)
+        sleep(2)
+        let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: home.frame.height - 93))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 260, dy: 0)))
+        var there = false, tries = 0
+        while !there, tries < 15 { sleep(1); tries += 1; there = app.state != .runningForeground && home.icons["Safari"].exists && home.icons["Safari"].isHittable }
+        photo(step + "-slid")
+        print("TAP \(when), slide: \(there ? "ok" : "WRONG") (after \(tries) s, \(states()))"); XCTAssert(there, when)
     }
 
     func testSlideAndButtons() {
