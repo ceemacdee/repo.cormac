@@ -42,7 +42,7 @@ jobs:
         working-directory: retro-theme/touch-test
         run: |
           set +e; set -uo pipefail
-          xcodebuild test SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|error:|crashed|Test Case|TEST (SUCC|FAIL)' | cut -c1-300; result=${PIPESTATUS[0]}
+          xcodebuild test SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|^PHOTO|error:|crashed|Test Case|TEST (SUCC|FAIL)' | cut -c1-300; result=${PIPESTATUS[0]}
           sleep 5; for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../app/test/crash.py "$f"; done
           [ "$result" = 0 ] || tail -25 "$RUNNER_TEMP/out.txt" | cut -c1-250
           [ "${{ matrix.code }}" = before ] && exit 0

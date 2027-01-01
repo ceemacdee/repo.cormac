@@ -1,4 +1,5 @@
 // Touches every button on every screen, and says which one the app didn't survive.
+import UIKit
 import XCTest
 
 final class Taps: XCTestCase {
@@ -27,16 +28,33 @@ final class Taps: XCTestCase {
         check(what)
     }
 
+    /// A small picture of the screen, in the log: the only way out of GitHub's machine for it.
+    func photo(_ name: String) {
+        let full = XCUIScreen.main.screenshot().image, size = CGSize(width: 258, height: 258 * full.size.height / full.size.width)
+        let format = UIGraphicsImageRendererFormat(); format.scale = 1
+        let small = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.6) { _ in full.draw(in: CGRect(origin: .zero, size: size)) }
+        for line in small.base64EncodedString(options: .lineLength64Characters).split(whereSeparator: \.isNewline) { print("PHOTO \(name) \(line)") }
+    }
+
     /// Safari comes up over the app, sometimes only after a few seconds. Say yes there, then go back to the app.
     /// A Safari that was never opened before may show its welcome instead, so this tries twice, as a person would.
     func icons(_ button: XCUIElement) {
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), allow = safari.buttons["Allow"].firstMatch
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        // Whoever draws the question: Safari itself, iOS, or one of Safari's helpers.
+        let places = [safari, home] + ["com.apple.SafariViewService", "com.apple.Preferences"].map { XCUIApplication(bundleIdentifier: $0) }
+        var allow = safari.buttons["Allow"].firstMatch
         var asked = false
         for attempt in 1...2 where !asked {
             if attempt == 2 { app.activate(); sleep(2); button.tap() }
             let opened = safari.wait(for: .runningForeground, timeout: 40)
             print("TAP \(opened ? "ok   " : "MISSING") Safari opens for the icons, try \(attempt)"); XCTAssert(opened, "Safari")
-            asked = allow.waitForExistence(timeout: 25)
+            for _ in 0..<12 where !asked {
+                sleep(1)
+                for place in places where !asked && place.state != .notRunning && place.buttons["Allow"].firstMatch.exists {
+                    allow = place.buttons["Allow"].firstMatch; asked = true; print("TAP     the question is drawn by \(place)")
+                }
+            }
+            photo("question\(attempt)")
             print("TAP \(asked ? "ok   " : "NOT YET") Safari asks to download the icons, try \(attempt)")
             if !asked {
                 for line in safari.debugDescription.split(separator: "\n") where line.contains("127.0") || line.contains("http") || line.contains("Address") || line.contains("annot") || line.contains("StaticText") {
@@ -44,10 +62,13 @@ final class Taps: XCTestCase {
                 }
             }
         }
-        XCTAssert(asked, "Allow")
-        if asked { allow.tap() }
+        if asked { allow.tap() } else {
+            // Where the button is in the photo, whether the test tool can see it or not.
+            safari.coordinate(withNormalizedOffset: CGVector(dx: 0.837, dy: 0.521)).tap()
+        }
+        sleep(3); photo("allowed")
         let said = NSPredicate(format: "label CONTAINS[c] 'profile' AND label CONTAINS[c] 'settings'")
-        let took = [safari, home].contains { $0.descendants(matching: .any).matching(said).firstMatch.waitForExistence(timeout: 15) }
+        let took = places.filter { $0.state != .notRunning }.contains { $0.descendants(matching: .any).matching(said).firstMatch.waitForExistence(timeout: 8) }
         print("TAP \(took ? "ok   " : "MISSING") the icons are downloaded, ready in Settings"); XCTAssert(took, "profile")
         app.activate(); sleep(2); check("back from Safari")
     }
