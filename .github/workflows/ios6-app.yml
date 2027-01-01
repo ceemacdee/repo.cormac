@@ -1,0 +1,45 @@
+name: iOS 6 app
+on:
+  push:
+    branches: [claude/optimistic-heisenberg-xsmf55]
+    paths: [retro-theme/app/**, .github/workflows/ios6-app.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for iPhone
+        working-directory: retro-theme/app
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          app=$RUNNER_TEMP/Payload/Retro.app; mkdir -p "$app/web"
+          xcrun -sdk iphoneos swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-ios16.0 -Xlinker -headerpad -Xlinker 0x4000 App.swift -o "$app/Retro"
+          cp Info.plist "$app/"; cp index.html "$app/web/"; printf 'APPL????' > "$app/PkgInfo"
+          (cd "$RUNNER_TEMP" && zip -qry Retro.ipa Payload)
+      - name: Try it in the iPhone simulator
+        working-directory: retro-theme/app
+        run: |
+          set -euo pipefail
+          sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web" "$RUNNER_TEMP/shots"
+          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift -o "$sim/Retro"
+          sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html "$sim/web/"
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid']); print(p[-1]['name'], file=sys.stderr)")
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" "$sim"
+          for place in lock control; do
+            (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest $place -charging YES > "$RUNNER_TEMP/$place.txt" 2>&1 &)
+            sleep 14
+            xcrun simctl io "$id" screenshot "$RUNNER_TEMP/shots/$place.png"
+            cat "$RUNNER_TEMP/$place.txt"; grep -q 'SELFTEST {' "$RUNNER_TEMP/$place.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retro
+          path: |
+            ${{ runner.temp }}/Retro.ipa
+            ${{ runner.temp }}/shots/*.png

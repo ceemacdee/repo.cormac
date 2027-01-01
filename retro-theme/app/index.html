@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=390,user-scalable=no,viewport-fit=cover">
+<title>iOS 6</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{width:390px;height:844px;overflow:hidden;background:#000;touch-action:none;color:#fff;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans",Arial,sans-serif}
+.screen{position:absolute;inset:0;overflow:hidden}
+#lock{background:#2f5d80 url(art/wallpaper.jpg) 0 0/390px 844px}
+/* Bars: the shades are the ones in Apple's own lock bar picture, 320 points wide, drawn here at 390. */
+.panel{position:absolute;left:0;right:0;transition:transform .32s ease-in}
+.top{top:0;height:164px;background:linear-gradient(rgba(0,0,0,.6) 47px,rgba(0,0,0,0) 47px),linear-gradient(transparent 47px,rgba(51,51,51,.68) 47px,rgba(45,45,45,.67) 84px,rgba(25,25,25,.64) 105px,rgba(0,0,0,.6) 105.3px);border-bottom:1px solid rgba(0,0,0,.8);text-align:center}
+.bottom{bottom:0;height:151px;background:linear-gradient(rgba(0,0,0,.8) 1px,rgba(75,75,75,.72) 1px,rgba(75,75,75,.72) 2px,rgba(51,51,51,.68) 2.3px,rgba(51,51,51,.68) 12px,rgba(45,45,45,.67) 37px,rgba(25,25,25,.64) 57px,rgba(0,0,0,.6) 57.3px)}
+.open .top{transform:translateY(-170px)}.open .bottom{transform:translateY(160px)}
+.open #battery{opacity:0}
+#time{position:absolute;top:50px;width:100%;font-weight:300;font-size:73px;line-height:74px;letter-spacing:-.5px;text-shadow:0 -1px 1px rgba(0,0,0,.55)}
+#date{position:absolute;top:128px;width:100%;font-size:20px;line-height:24px;text-shadow:0 -1px 0 rgba(0,0,0,.6)}
+.well{position:absolute;left:24.4px;top:27px;width:296px;height:62px;border-radius:14.6px;background:linear-gradient(rgba(0,0,0,.84),rgba(8,8,8,.84) 50%,rgba(34,34,34,.84));border:1.2px solid rgba(66,66,66,.9);border-bottom-color:rgba(92,92,92,.9)}
+#knob{position:absolute;left:2.4px;top:2.4px;width:82px;height:54px;border-radius:11px;background:linear-gradient(#fefefe,#dddddd 50%,#cccccc 50%,#a2a2a2);box-shadow:0 1.5px 2.5px rgba(0,0,0,.75),0 0 .5px rgba(0,0,0,.8);touch-action:none}
+#knob svg{position:absolute;left:0;top:0;width:82px;height:54px}
+#say{position:absolute;left:86px;right:4px;top:0;height:60px;text-align:center;font-size:29px;line-height:59px;letter-spacing:-.25px;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,#5d5d5d 0,#5d5d5d 36%,#fff 47%,#fff 53%,#5d5d5d 64%,#5d5d5d 100%);background-size:300% 100%;animation:shine 2.9s linear infinite;white-space:nowrap}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+#camera{position:absolute;left:330px;top:21px;width:50px;height:74px}
+#battery{position:absolute;left:34px;top:350px;width:322px;height:235px;display:none;transition:opacity .25s}
+#battery img{position:absolute;left:0;width:322px;height:157.3px}
+#battery .mirror{top:157.3px;transform:scaleY(-1);opacity:.42;-webkit-mask-image:linear-gradient(transparent 52%,#000);mask-image:linear-gradient(transparent 52%,#000)}
+.plugged #battery{display:block}
+.status{position:absolute;display:flex;align-items:center;font-weight:700;white-space:nowrap;text-shadow:0 1px 1.5px rgba(0,0,0,.65)}
+.status svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));flex:none}
+#lock .status{font-size:14px;height:20px;top:17px;gap:5px}
+#control{background:#3d4860 url(art/control.jpg) 0 0/390px 844px;transform:translateY(-100%);transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+#control.on{transform:none}
+#control .status{font-size:16px;height:20px;top:81.6px;gap:6px}
+.hit{position:absolute;border-radius:50%}
+.hit::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;transition:opacity .25s}
+.hit.down::after{opacity:.28;transition:none}
+.hit img{position:absolute;display:none}
+.hit.flip img{display:block}
+.pill{position:absolute;touch-action:none}
+.pill .fill{position:absolute;inset:0;overflow:hidden}
+.pill .fill img{position:absolute;left:0;width:100%}
+.pill .edge{position:absolute;left:3px;right:3px;height:1.3px;background:linear-gradient(90deg,transparent,#8fd0ff 6%,#8fd0ff 94%,transparent)}
+.pill .grip{position:absolute;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+#song{position:absolute;left:217px;top:202px;width:128px;height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:15.2px;line-height:24px;text-shadow:0 1px 1.5px rgba(0,0,0,.7)}
+#art{position:absolute;left:216.7px;top:145.4px;width:48.6px;height:49.2px;border-radius:7px;object-fit:cover;display:none}
+#play{position:absolute;left:266px;top:238px;width:28px;height:28px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.7));pointer-events:none}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dcdcdc"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe07c"/><stop offset=".45" stop-color="#3fae36"/><stop offset="1" stop-color="#2b9225"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8d80"/><stop offset=".45" stop-color="#e02c1c"/><stop offset="1" stop-color="#bf1608"/></linearGradient>
+</defs></svg>
+
+<div id="lock" class="screen">
+  <div class="panel top"><div id="time"></div><div id="date"></div>
+    <div class="status" style="left:22px"><span class="bars"></span><span class="carrier"></span><span class="wifi"></span></div>
+    <div class="status" style="right:20px"><span class="percent"></span><span class="cell"></span></div></div>
+  <div id="battery"><img class="face" alt=""><img class="mirror" alt=""></div>
+  <div class="panel bottom">
+    <div class="well"><div id="say">slide to unlock</div>
+      <div id="knob"><svg viewBox="0 0 67.3 44.3"><path d="M20 17.2h17v-6l15 11.5-15 11.5v-6H20z" fill="#fff" opacity=".7"/><path d="M20 16.2h17v-6l15 11.5-15 11.5v-6H20z" fill="#8c8c8c"/></svg></div></div>
+    <svg id="camera" viewBox="0 0 50 74"><g fill="#000" opacity=".55"><rect x="13" y="13" width="24" height="2"/><rect x="13" y="18" width="24" height="2"/><rect x="13" y="55" width="24" height="2"/><rect x="13" y="60" width="24" height="2"/></g><g fill="#fff" opacity=".16"><rect x="13" y="15" width="24" height="1"/><rect x="13" y="20" width="24" height="1"/><rect x="13" y="57" width="24" height="1"/><rect x="13" y="62" width="24" height="1"/></g>
+      <g fill="url(#silver)" opacity=".86"><path fill-rule="evenodd" d="M12 30.5h6l2.2-3.6h9.6l2.2 3.6h6a2.6 2.6 0 0 1 2.6 2.6v13.3a2.6 2.6 0 0 1-2.6 2.6H12a2.6 2.6 0 0 1-2.6-2.6V33.100a2.600 2.600 0 0 1 2.600-2.600zM25 32.300a7.200 7.200 0 1 0 0 14.400 7.200 7.200 0 0 0 0-14.400zm0 2.500a4.700 4.700 0 1 1 0 9.400 4.700 4.700 0 0 1 0-9.400z"/></g></svg>
+  </div>
+</div>
+
+<div id="control" class="screen">
+  <div class="status" style="left:41px"><span class="bars"></span><span class="carrier"></span><span class="wifi"></span></div>
+  <div class="status" style="right:41px"><span class="turn"></span><span class="percent"></span><span class="cell"></span></div>
+  <img id="art" alt=""><div id="song">Not Playing</div>
+</div>
+
+<script src="art/config.js"></script>
+<script>
+const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
+const S = 390 / 853;                                   // the control centre picture is 853 wide
+const say = (cmd, more) => { const m = { cmd, ...more }; window.webkit?.messageHandlers?.ios?.postMessage(m); (window.sent ??= []).push(m); };
+const phone = { level: -1, charging: false, full: false, brightness: .66, volume: .34, playing: false, title: '', torch: false };
+const carrier = window.ios6config?.carrier ?? 'iPhone';
+
+// ---- status bar
+const bars = n => `<svg width="${20 * n}" height="${12 * n}" viewBox="0 0 20 12">${[3.2, 5, 7.2, 9.4, 12].map((h, i) => `<rect x="${i * 4.1}" y="${12 - h}" width="3.1" height="${h}" rx=".7" fill="url(#silver)"/>`).join('')}</svg>`;
+const wifi = n => `<svg width="${18 * n}" height="${13 * n}" viewBox="0 0 18 13" fill="none" stroke="#fff" stroke-width="2.100"><path d="M1 4.900a11.500 11.500 0 0 1 16 0"/><path d="M4 8a7.300 7.300 0 0 1 10 0"/><path d="M9 12.700 6.500 10.200a3.600 3.600 0 0 1 5 0z" fill="#fff" stroke="none"/></svg>`;
+const turn = `<svg width="16" height="15" viewBox="0 0 16 15" fill="none" stroke="#fff" stroke-width="1.300"><path d="M12.500 10.800A6 6 0 1 1 13 5.500"/><path d="M10.800 6.500h4.800l-2.400 3z" fill="#fff" stroke="none"/><rect x="4.900" y="6.700" width="5" height="3.800" rx=".5" fill="#fff" stroke="none"/><path d="M5.900 7V5.600a1.500 1.500 0 0 1 3 0V7"/></svg>`;
+function cell(n) {
+  const v = Math.max(0, phone.level), body = `<rect x=".7" y=".7" width="26.600" height="13.100" rx="3" fill="#20262e" fill-opacity=".55" stroke="url(#silver)" stroke-width="1.400"/><path d="M28.700 4.700q2.300.300 2.300 2.550t-2.300 2.550z" fill="url(#silver)"/>`;
+  const sign = phone.full ? '<path d="M7.500 7.250h4.200M11.700 4.200h3.600a3 3 0 0 1 0 6.100h-3.600zM18.300 5.700h2.600M18.300 8.800h2.600" fill="#fff" stroke="#fff" stroke-width="1.300"/>' : phone.charging ? '<path d="M16.600 1.900 8.700 8h4.700l-2 4.700 8-6.200h-4.700z" fill="#fff" stroke="#123a10" stroke-width=".6"/>' : '';
+  return `<svg width="${31 * n}" height="${14.5 * n}" viewBox="0 0 31 14.500">${body}<rect x="2.200" y="2.200" width="${(23.6 * v).toFixed(2)}" height="10.100" rx="1.300" fill="url(#${v <= .2 && !phone.charging ? 'red' : 'green'})"/>${sign}</svg>`;
+}
+all('.bars').forEach((e, i) => e.innerHTML = bars(i ? 1.08 : .9)); all('.wifi').forEach((e, i) => e.innerHTML = wifi(i ? 1 : .84));
+all('.carrier').forEach(e => e.textContent = carrier); $('.turn').innerHTML = turn;
+
+// ---- lock screen
+function clock() {
+  const d = new Date(), h24 = window.ios6config?.h24;
+  $('#time').textContent = `${h24 ? String(d.getHours()).padStart(2, '0') : d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+  $('#date').textContent = d.toLocaleDateString(window.ios6config?.locale ?? 'en-AU', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+}
+clock(); setInterval(clock, 1000);
+
+const knob = $('#knob'), text = $('#say'), end = 296 - 82 - 7.2;
+let from = null, x = 0, busy = false;
+function slide(v, ease) { x = Math.min(end, Math.max(0, v)); knob.style.transition = ease ? 'transform .22s ease-out' : 'none'; text.style.transition = ease ? 'opacity .22s' : 'none'; knob.style.transform = `translateX(${x}px)`; text.style.opacity = Math.max(0, 1 - x / 78); }
+knob.addEventListener('pointerdown', e => { if (!busy) { from = e.clientX - x; knob.setPointerCapture(e.pointerId); } });
+knob.addEventListener('pointermove', e => { if (from !== null) slide(e.clientX - from); });
+const drop = () => { if (from === null) return; from = null; if (x > end - 3) { slide(end); busy = true; say('unlock'); } else slide(0, true); };
+knob.addEventListener('pointerup', drop); knob.addEventListener('pointercancel', drop);
+$('#camera').addEventListener('click', () => say('open', { url: 'camera://' }));
+function relock() { busy = false; from = null; document.body.classList.remove('open'); slide(0); }
+
+// ---- control centre
+const run = name => { const back = f => encodeURIComponent('ios6theme://control' + (f ? '?undo=' + encodeURIComponent(name) : ''));
+  say('open', { url: `shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent(name)}&x-success=${back()}&x-cancel=${back(1)}&x-error=${back(1)}` }); };
+const open = url => say('open', { url }), control = $('#control');
+// id, centre x, centre y, radius, what it does, picture of its other state ('' = it has none)
+const buttons = [
+  ['add', 114, 83, 33, () => open('shortcuts://')], ['power', 739, 83, 33, () => show('lock')],
+  ['airplane', 171, 373, 58, 'Airplane', 1], ['airdrop', 320, 373, 58, 'AirDrop', 1], ['wifi', 170, 523, 60, 'Wi-Fi', 1],
+  ['cellular', 285, 486, 30, 'Mobile Data', 1], ['bluetooth', 356, 486, 30, 'Bluetooth', 1], ['hotspot', 285, 555, 30, 'Hotspot', 1], ['vpn', 356, 555, 30, 'VPN', 1],
+  ['airplay', 697, 359, 40, () => say('airplay')], ['previous', 508, 551, 34, () => say('music', { do: 'previous' })], ['toggle', 612, 551, 36, () => say('music', { do: 'toggle' })], ['next', 710, 551, 34, () => say('music', { do: 'next' })],
+  ['rotation', 153, 719, 73, 'Rotation', 1], ['mirror', 333, 719, 71, () => say('airplay')],
+  ['torch', 153, 1078, 73, () => say('torch'), 2], ['timer', 333, 1078, 71, () => open('clock-timer://')], ['calculator', 514, 1078, 71, () => open('calc://')], ['camera', 694, 1078, 71, () => open('camera://')],
+  ['alarm', 153, 1258, 71, () => open('clock-alarm://')], ['record', 333, 1258, 73, 'Record', 1], ['remote', 514, 1258, 71, 'Remote'], ['appearance', 694, 1258, 71, 'Appearance'],
+  ['songs', 811, 920, 30, () => open('music://')], ['signal', 811, 1036, 30, () => open('App-prefs://')],
+];
+const flips = JSON.parse(localStorage.getItem('flips') ?? '{}');
+function flip(id, on) { flips[id] = on; localStorage.setItem('flips', JSON.stringify(flips)); $('#' + id).classList.toggle('flip', on); }
+function tap(el, act) {
+  let down = null;
+  el.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; el.classList.add('down'); });
+  el.addEventListener('pointerup', e => { el.classList.remove('down'); if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 14) act(); down = null; });
+  for (const n of ['pointercancel', 'pointerleave']) el.addEventListener(n, () => { el.classList.remove('down'); down = null; });
+}
+for (const [id, cx, cy, r, act, state] of buttons) {
+  const e = document.createElement('div'); e.className = 'hit'; e.id = id;
+  e.style.cssText = `left:${(cx - r) * S}px;top:${(cy - r) * S}px;width:${2 * r * S}px;height:${2 * r * S}px`;
+  if (state) { const g = 2, i = new Image(); i.src = `art/${id}.png`; i.style.cssText = `left:-${g}px;top:-${g}px;width:calc(100% + ${2 * g}px);height:calc(100% + ${2 * g}px)`; e.append(i); e.classList.toggle('flip', state === 1 && !!flips[id]); }
+  control.append(e);
+  tap(e, typeof act === 'function' ? act : () => { if (state) flip(id, !flips[id]); run(act); });
+}
+{ const e = document.createElement('div'); e.className = 'hit'; e.id = 'focus'; e.style.cssText = `left:${80 * S}px;top:${828 * S}px;width:${329 * S}px;height:${140 * S}px;border-radius:33px`; control.append(e); tap(e, () => run('Focus')); }
+control.insertAdjacentHTML('beforeend', '<svg id="play" viewBox="0 0 28 28" fill="url(#silver)"></svg>');
+
+const sliders = {};
+for (const [id, x0, full] of [['brightness', 436, 'bright-full'], ['volume', 615, 'volume-full']]) {
+  const top = 643, h = 331, w = 154, hi = 702, lo = 856, p = document.createElement('div'); p.className = 'pill'; p.id = id;
+  p.style.cssText = `left:${x0 * S}px;top:${top * S}px;width:${w * S}px;height:${h * S}px`;
+  p.innerHTML = `<div class="fill"><img src="art/${full}.png" style="height:${h * S}px;bottom:0"><div class="edge"></div></div><img class="grip" src="art/knob.png" style="width:${76.3 * S}px;left:${(w / 2 - .5 - 38.2) * S}px;box-shadow:none;filter:drop-shadow(0 2px 2.5px rgba(0,0,0,.7))">`;
+  control.append(p);
+  const set = v => { const y = lo - v * (lo - hi); p.querySelector('.fill').style.top = `${(y - top) * S}px`; p.querySelector('.grip').style.top = `${(y - top - 38.2) * S}px`; };
+  let y0 = null, v0 = 0;
+  p.addEventListener('pointerdown', e => { y0 = e.clientY; v0 = phone[id]; p.setPointerCapture(e.pointerId); });
+  p.addEventListener('pointermove', e => { if (y0 === null) return; phone[id] = Math.min(1, Math.max(0, v0 + (y0 - e.clientY) / ((lo - hi) * S))); set(phone[id]); say(id, { value: phone[id] }); });
+  for (const n of ['pointerup', 'pointercancel']) p.addEventListener(n, () => y0 = null);
+  sliders[id] = { set, held: () => y0 !== null };
+}
+
+// ---- what the phone tells us
+function state(s) {
+  Object.assign(phone, s);
+  const known = phone.level >= 0, pc = Math.round(phone.level * 100);
+  document.body.classList.toggle('plugged', known && (phone.charging || phone.full));
+  all('.percent').forEach(e => e.textContent = known ? pc + '%' : ''); all('.cell').forEach((e, i) => e.innerHTML = known ? cell(i ? .93 : .8) : '');
+  if (known) { const n = 1 + Math.round(phone.level * 16); for (const i of all('#battery img')) if (i.dataset.n != n) { i.dataset.n = n; i.src = `art/battery-${n}.png`; } }
+  for (const id in sliders) if (!sliders[id].held()) sliders[id].set(phone[id]);
+  $('#song').textContent = phone.title || 'Not Playing'; $('#art').style.display = phone.cover ? 'block' : 'none'; if (phone.cover) $('#art').src = phone.cover;
+  $('#play').innerHTML = phone.playing ? '<rect x="5" y="3" width="6.500" height="22"/><rect x="16" y="3" width="6.500" height="22"/>' : '<path d="M3.500 2.500 25.500 14 3.500 25.500z"/>';
+  $('#torch').classList.toggle('flip', phone.torch);
+}
+function show(where, undo) {
+  control.classList.toggle('on', where === 'control'); if (where === 'lock') relock();
+  const b = undo && buttons.find(b => b[4] === undo); if (b && b[5]) flip(b[0], !flips[b[0]]);
+}
+window.ios6 = { state, show, relock, unlocked() { document.body.classList.add('open'); setTimeout(() => say('home'), 340); }, denied() { busy = false; slide(0, true); } };
+
+// swipe down from the top right corner for the control centre, up from the bottom to close it
+let sw = null;
+addEventListener('pointerdown', e => sw = [e.clientX, e.clientY], true);
+addEventListener('pointerup', e => { if (!sw) return; const dy = e.clientY - sw[1]; if (!control.classList.contains('on') && sw[1] < 90 && sw[0] > 195 && dy > 60) show('control'); else if (control.classList.contains('on') && sw[1] > 620 && dy < -60) show('lock'); sw = null; }, true);
+state({}); say('ready');
+</script></body></html>
