@@ -1,56 +1,137 @@
 {
-  "_help": "id = artwork name, label = text under the icon, now = the app's current name, url = link that opens it. check=true means the link was not in the published lists I could read, so test it first.",
-  "stock": [
-    { "id": "phone", "label": "Phone", "now": "Phone", "url": "mobilephone-recents://", "check": true },
-    { "id": "mail", "label": "Mail", "now": "Mail", "url": "message://" },
-    { "id": "safari", "label": "Safari", "now": "Safari", "url": "x-web-search://" },
-    { "id": "music", "label": "Music", "now": "Music", "url": "music://" },
-    { "id": "messages", "label": "Messages", "now": "Messages", "url": "sms://", "check": true },
-    { "id": "calendar", "label": "Calendar", "now": "Calendar", "url": "calshow://" },
-    { "id": "photos", "label": "Photos", "now": "Photos", "url": "photos-redirect://" },
-    { "id": "camera", "label": "Camera", "now": "Camera", "url": "camera://", "check": true },
-    { "id": "videos", "label": "Videos", "now": "TV", "url": "videos://" },
-    { "id": "maps", "label": "Maps", "now": "Maps", "url": "maps://" },
-    { "id": "weather", "label": "Weather", "now": "Weather", "url": "weather://", "check": true },
-    { "id": "notes", "label": "Notes", "now": "Notes", "url": "mobilenotes://" },
-    { "id": "reminders", "label": "Reminders", "now": "Reminders", "url": "x-apple-reminder://" },
-    { "id": "clock", "label": "Clock", "now": "Clock", "url": "clock-alarm://", "check": true },
-    { "id": "stocks", "label": "Stocks", "now": "Stocks", "url": "stocks://", "check": true },
-    { "id": "calculator", "label": "Calculator", "now": "Calculator", "url": "calc://", "check": true },
-    { "id": "settings", "label": "Settings", "now": "Settings", "url": "App-prefs://" },
-    { "id": "appstore", "label": "App Store", "now": "App Store", "url": "itms-apps://itunes.apple.com" },
-    { "id": "itunes", "label": "iTunes", "now": "iTunes Store", "url": "itms://" },
-    { "id": "gamecenter", "label": "Game Center", "now": "Games", "url": "gamecenter://", "check": true },
-    { "id": "passbook", "label": "Passbook", "now": "Wallet", "url": "shoebox://" },
-    { "id": "contacts", "label": "Contacts", "now": "Contacts", "url": "contacts://", "check": true },
-    { "id": "compass", "label": "Compass", "now": "Compass", "url": "compass://", "check": true },
-    { "id": "voicememos", "label": "Voice Memos", "now": "Voice Memos", "url": "voicememos://" },
-    { "id": "podcasts", "label": "Podcasts", "now": "Podcasts", "url": "podcast://", "check": true },
-    { "id": "ibooks", "label": "iBooks", "now": "Books", "url": "ibooks://" },
-    { "id": "health", "label": "Health", "now": "Health", "url": "x-apple-health://", "check": true },
-    { "id": "files", "label": "iCloud Drive", "now": "Files", "url": "shareddocuments://" },
-    { "id": "facetime", "label": "FaceTime", "now": "FaceTime", "url": "facetime://", "check": true },
-    { "id": "findiphone", "label": "Find iPhone", "now": "Find My", "url": "findmy://", "check": true },
-    { "id": "newsstand", "label": "Newsstand", "now": "News", "url": "applenews://" }
+  "_help": "id = artwork name. label = text under the icon. now = the app's name today. url = link that opens the app. link: 'listed' = the link appears in a published list; 'try' = likely but unproven; 'shortcut' = no link found, so the icon runs a one-step shortcut named 'Open <now>'.",
+  "pages": [
+    {
+      "name": "Dock",
+      "apps": [
+        { "id": "safari", "label": "Safari", "now": "Safari", "link": "listed", "url": "x-web-search://" },
+        { "id": "messages", "label": "Messages", "now": "Messages", "link": "listed", "url": "messages://" },
+        { "id": "phone", "label": "Phone", "now": "Phone", "link": "listed", "url": "mobilephone://" },
+        { "id": "settings", "label": "Settings", "now": "Settings", "link": "listed", "url": "App-prefs://" }
+      ]
+    },
+    {
+      "name": "Page 1",
+      "apps": [
+        { "id": "facetime", "label": "FaceTime", "now": "FaceTime", "link": "listed", "url": "facetime://" },
+        { "id": "calendar", "label": "Calendar", "now": "Calendar", "link": "listed", "url": "calshow://" },
+        { "id": "notes", "label": "Notes", "now": "Notes", "link": "listed", "url": "mobilenotes://" },
+        { "id": "photos", "label": "Photos", "now": "Photos", "link": "listed", "url": "photos-redirect://" },
+        { "id": "camera", "label": "Camera", "now": "Camera", "link": "listed", "url": "camera://" },
+        { "id": "measure", "label": "Measure", "now": "Measure", "link": "try", "url": "measure://" },
+        { "id": "clock", "label": "Clock", "now": "Clock", "link": "listed", "url": "clock-worldclock://" },
+        { "id": "newsstand", "label": "Newsstand", "now": "News", "link": "listed", "url": "applenews://" },
+        { "id": "appstore", "label": "App Store", "now": "App Store", "link": "listed", "url": "itms-apps://itunes.apple.com" },
+        { "id": "files", "label": "iCloud Drive", "now": "Files", "link": "listed", "url": "shareddocuments://" },
+        { "id": "weather", "label": "Weather", "now": "Weather", "link": "listed", "url": "weather://" },
+        { "id": "calculator", "label": "Calculator", "now": "Calculator", "link": "listed", "url": "calc://" },
+        { "id": "mail", "label": "Mail", "now": "Mail", "link": "listed", "url": "message://" },
+        { "id": "passbook", "label": "Passbook", "now": "Wallet", "link": "listed", "url": "shoebox://" },
+        { "id": "localdevvpn", "label": "LocalDevVPN", "now": "LocalDevVPN", "link": "try", "url": "localdevvpn://" }
+      ]
+    },
+    {
+      "name": "Page 2",
+      "apps": [
+        { "id": "tubi", "label": "Tubi", "now": "Tubi", "link": "try", "url": "tubitv://" },
+        { "id": "videos", "label": "Videos", "now": "TV", "link": "listed", "url": "videos://" },
+        { "id": "idos3", "label": "iDOS 3", "now": "iDOS 3", "link": "shortcut" },
+        { "id": "delta", "label": "Delta", "now": "Delta", "link": "try", "url": "delta://" },
+        { "id": "bettersleep", "label": "Relax Melodies", "now": "BetterSleep", "link": "shortcut" },
+        { "id": "sleepstream", "label": "SleepStream 2", "now": "SleepStream 2", "link": "shortcut" },
+        { "id": "gauthenticator", "label": "Authenticator", "now": "Google Authenticator", "link": "shortcut" },
+        { "id": "passwords", "label": "Passwords", "now": "Passwords", "link": "shortcut" },
+        { "id": "protonvpn", "label": "Proton VPN", "now": "Proton VPN", "link": "try", "url": "protonvpn://" },
+        { "id": "claude", "label": "Claude", "now": "Claude", "link": "listed", "url": "claude://" },
+        { "id": "myer", "label": "MYER one", "now": "MYER one", "link": "shortcut" },
+        { "id": "twitch", "label": "Twitch", "now": "Twitch", "link": "listed", "url": "twitch://" },
+        { "id": "beyblade", "label": "Beyblade Burst", "now": "Beyblade Burst", "link": "shortcut" },
+        { "id": "claudeduet", "label": "Claude Duet", "now": "Claude Duet", "link": "shortcut" },
+        { "id": "rhymegame", "label": "The Rhyme Game", "now": "The Rhyme Game", "link": "shortcut" },
+        { "id": "wouldyourather", "label": "Would You Rather", "now": "Would You Rather", "link": "shortcut" },
+        { "id": "adguard", "label": "AdGuard DNS", "now": "AdGuard DNS", "link": "shortcut" },
+        { "id": "reverseplay", "label": "Reverse Play", "now": "Reverse Play", "link": "shortcut" },
+        { "id": "facebook", "label": "Facebook", "now": "Facebook", "link": "listed", "url": "fb://" }
+      ]
+    },
+    {
+      "name": "Page 3",
+      "apps": [
+        { "id": "outlook", "label": "Outlook", "now": "Outlook", "link": "listed", "url": "ms-outlook://" },
+        { "id": "whatsapp", "label": "WhatsApp", "now": "WhatsApp", "link": "listed", "url": "whatsapp://" },
+        { "id": "shortcuts", "label": "Workflow", "now": "Shortcuts", "link": "listed", "url": "shortcuts://" },
+        { "id": "messenger", "label": "Messenger", "now": "Messenger", "link": "listed", "url": "fb-messenger://" },
+        { "id": "shazam", "label": "Shazam", "now": "Shazam", "link": "listed", "url": "shazam://" },
+        { "id": "tiktok", "label": "Musical.ly", "now": "TikTok", "link": "listed", "url": "tiktok://" },
+        { "id": "netflix", "label": "Netflix", "now": "Netflix", "link": "listed", "url": "nflx://" },
+        { "id": "yuka", "label": "Yuka", "now": "Yuka", "link": "try", "url": "yuka://" },
+        { "id": "librariesvic", "label": "LibrariesVic", "now": "LibrariesVic", "link": "shortcut" },
+        { "id": "pogocat", "label": "Pogo Cat", "now": "Pogo Cat", "link": "shortcut" },
+        { "id": "photoroom", "label": "Photoroom", "now": "Photoroom", "link": "try", "url": "photoroom://" },
+        { "id": "googletranslate", "label": "Google Translate", "now": "Google Translate", "link": "listed", "url": "googletranslate://" },
+        { "id": "testflight", "label": "TestFlight", "now": "TestFlight", "link": "listed", "url": "itms-beta://" },
+        { "id": "alibaba", "label": "Alibaba.com", "now": "Alibaba.com", "link": "try", "url": "enalibaba://" },
+        { "id": "pvz", "label": "PvZ", "now": "PvZ", "link": "shortcut" },
+        { "id": "cex", "label": "CeX", "now": "CeX", "link": "shortcut" },
+        { "id": "depop", "label": "Depop", "now": "Depop", "link": "try", "url": "depop://" },
+        { "id": "googlemaps", "label": "Google Maps", "now": "Google Maps", "link": "listed", "url": "googlemaps://" },
+        { "id": "commbank", "label": "CommBank", "now": "CommBank", "link": "shortcut" },
+        { "id": "expogo", "label": "Expo Go", "now": "Expo Go", "link": "try", "url": "exp://" },
+        { "id": "snapchat", "label": "Snapchat", "now": "Snapchat", "link": "listed", "url": "snapchat://" },
+        { "id": "twitter", "label": "Twitter", "now": "X", "link": "listed", "url": "twitter://" }
+      ]
+    },
+    {
+      "name": "Games folder",
+      "apps": [
+        { "id": "geometry", "label": "Geometry", "now": "Geometry", "link": "shortcut" },
+        { "id": "tinywings", "label": "Tiny Wings", "now": "Tiny Wings", "link": "shortcut" },
+        { "id": "earntodie2", "label": "Earn to Die 2", "now": "Earn to Die 2", "link": "shortcut" },
+        { "id": "clashroyale", "label": "Clash Royale", "now": "Clash Royale", "link": "try", "url": "clashroyale://" }
+      ]
+    },
+    {
+      "name": "Entertainment folder",
+      "apps": [
+        { "id": "primevideo", "label": "Instant Video", "now": "Prime Video", "link": "try", "url": "aiv://" },
+        { "id": "stan", "label": "Stan", "now": "Stan", "link": "shortcut" },
+        { "id": "disney", "label": "Disney+", "now": "Disney+", "link": "try", "url": "disneyplus://" },
+        { "id": "kayo", "label": "Kayo", "now": "Kayo", "link": "shortcut" },
+        { "id": "crunchyroll", "label": "Crunchyroll", "now": "Crunchyroll", "link": "try", "url": "crunchyroll://" },
+        { "id": "sbs", "label": "SBS On Demand", "now": "SBS On Demand", "link": "shortcut" },
+        { "id": "binge", "label": "BINGE", "now": "BINGE", "link": "shortcut" },
+        { "id": "animekaii", "label": "animeKaii", "now": "animeKaii", "link": "shortcut" }
+      ]
+    },
+    {
+      "name": "Page 4",
+      "apps": [
+        { "id": "garageringtones", "label": "GarageRingtones", "now": "GarageRingtones", "link": "shortcut" },
+        { "id": "bom", "label": "BOM Weather", "now": "BOM Weather", "link": "shortcut" },
+        { "id": "amazon", "label": "Amazon", "now": "Amazon", "link": "try", "url": "com.amazon.mobile.shopping://" },
+        { "id": "psapp", "label": "PlayStation", "now": "PS App", "link": "listed", "url": "scepsapp://" },
+        { "id": "twofas", "label": "2FAS Auth", "now": "2FAS Auth", "link": "shortcut" },
+        { "id": "chatgpt", "label": "ChatGPT", "now": "ChatGPT", "link": "try", "url": "chatgpt://" },
+        { "id": "life360", "label": "Life360", "now": "Life360", "link": "listed", "url": "life360://" },
+        { "id": "steam", "label": "Steam", "now": "Steam", "link": "try", "url": "steammobile://" },
+        { "id": "gmail", "label": "Gmail", "now": "Gmail", "link": "listed", "url": "googlegmail://" },
+        { "id": "voiceplus", "label": "Voice Plus", "now": "Voice Plus", "link": "shortcut" },
+        { "id": "classroom", "label": "Classroom", "now": "Classroom", "link": "listed", "url": "googleclassroom://" },
+        { "id": "voicememos", "label": "Voice Memos", "now": "Voice Memos", "link": "listed", "url": "voicememos://" },
+        { "id": "spriggy", "label": "Spriggy", "now": "Spriggy", "link": "shortcut" },
+        { "id": "msauthenticator", "label": "Authenticator", "now": "Microsoft Authenticator", "link": "listed", "url": "msauth://" },
+        { "id": "discord", "label": "Discord", "now": "Discord", "link": "listed", "url": "com.hammerandchisel.discord://" },
+        { "id": "zyft", "label": "Zyft", "now": "Zyft", "link": "shortcut" },
+        { "id": "youtube", "label": "YouTube", "now": "YouTube", "link": "listed", "url": "youtube://" },
+        { "id": "epson", "label": "EpsonSmartPanel", "now": "EpsonSmartPanel", "link": "shortcut" },
+        { "id": "piano", "label": "Piano", "now": "Piano", "link": "shortcut" },
+        { "id": "auspost", "label": "AusPost", "now": "AusPost", "link": "shortcut" },
+        { "id": "instagram", "label": "Instagram", "now": "Instagram", "link": "listed", "url": "instagram://" },
+        { "id": "screenmirroring", "label": "Screen Mirroring", "now": "Screen Mirroring", "link": "shortcut" },
+        { "id": "drive", "label": "Google Drive", "now": "Drive", "link": "listed", "url": "googledrive://" },
+        { "id": "ebay", "label": "eBay", "now": "eBay", "link": "try", "url": "ebay://" }
+      ]
+    }
   ],
-  "popular": [
-    { "id": "twitter", "label": "Twitter", "now": "X", "url": "twitter://" },
-    { "id": "facebook", "label": "Facebook", "now": "Facebook", "url": "fb://" },
-    { "id": "instagram", "label": "Instagram", "now": "Instagram", "url": "instagram://" },
-    { "id": "youtube", "label": "YouTube", "now": "YouTube", "url": "youtube://" },
-    { "id": "whatsapp", "label": "WhatsApp", "now": "WhatsApp", "url": "whatsapp://" },
-    { "id": "snapchat", "label": "Snapchat", "now": "Snapchat", "url": "snapchat://", "check": true },
-    { "id": "tiktok", "label": "Musical.ly", "now": "TikTok", "url": "snssdk1233://", "check": true },
-    { "id": "spotify", "label": "Spotify", "now": "Spotify", "url": "spotify://" },
-    { "id": "netflix", "label": "Netflix", "now": "Netflix", "url": "nflx://" },
-    { "id": "google", "label": "Google", "now": "Google", "url": "google://" },
-    { "id": "googlemaps", "label": "Google Maps", "now": "Google Maps", "url": "googlemaps://" },
-    { "id": "gmail", "label": "Gmail", "now": "Gmail", "url": "googlegmail://" },
-    { "id": "messenger", "label": "Messenger", "now": "Messenger", "url": "fb-messenger://" },
-    { "id": "discord", "label": "Discord", "now": "Discord", "url": "discord://", "check": true },
-    { "id": "amazon", "label": "Amazon", "now": "Amazon", "url": "com.amazon.mobile.shopping://", "check": true },
-    { "id": "chrome", "label": "Chrome", "now": "Chrome", "url": "googlechrome://" },
-    { "id": "reddit", "label": "Reddit", "now": "Reddit", "url": "reddit://", "check": true }
-  ],
-  "test": ["calendar", "notes", "music"]
+  "test": ["calendar", "youtube", "piano"]
 }

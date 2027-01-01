@@ -12,11 +12,19 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, 'dist');
 const mine = join(here, 'my-icons');
-const ICON = 360; // Apple recommends at most 400 x 400
-const apps = JSON.parse(readFileSync(join(here, 'apps.json'), 'utf8'));
-const all = [...apps.stock, ...apps.popular];
+const ICON = 256; // drawn at about 192 px on this phone; Apple recommends at most 400
+const { pages, test } = JSON.parse(readFileSync(join(here, 'apps.json'), 'utf8'));
+const all = pages.flatMap((s) => s.apps);
 
-for (const a of all) if (!iconIds.includes(a.id)) throw new Error(`apps.json lists "${a.id}" but it has no artwork`);
+const ids = new Set();
+for (const a of all) {
+  if (!iconIds.includes(a.id)) throw new Error(`apps.json lists "${a.id}" but it has no artwork`);
+  if (ids.has(a.id)) throw new Error(`apps.json lists "${a.id}" twice`);
+  if (!['listed', 'try', 'shortcut'].includes(a.link)) throw new Error(`"${a.id}" has an unknown link type`);
+  if ((a.link === 'shortcut') === Boolean(a.url)) throw new Error(`"${a.id}" needs a url, or link "shortcut", not both`);
+  ids.add(a.id);
+}
+const linkFor = (a) => a.url ?? `shortcuts://run-shortcut?name=${encodeURIComponent(`Open ${a.now}`)}`;
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, 'icons'), { recursive: true });
@@ -37,7 +45,7 @@ ${str('PayloadUUID', uuid(`${set}.${a.id}`))}
 <key>PayloadVersion</key><integer>1</integer>
 ${str('PayloadDisplayName', a.label)}
 ${str('Label', a.label)}
-${str('URL', a.url)}
+${str('URL', linkFor(a))}
 ${flag('FullScreen', true)}${flag('IgnoreManifestScope', true)}${flag('IsRemovable', true)}${flag('Precomposed', true)}
 <key>Icon</key><data>${png.toString('base64')}</data>
 </dict>`;
@@ -61,11 +69,14 @@ ${list.map((a) => clip(a, pngs[a.id], set)).join('\n')}
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  const shoot = async (html, width, height, path, type = 'png') => {
+  const show = async (html, width, height) => {
     await page.setViewportSize({ width, height });
-    await page.setContent(`<style>*{margin:0}body{background:#000}svg,img{display:block}</style>${html}`);
+    await page.setContent(`<style>*{margin:0;box-sizing:border-box}body{background:#000}svg,img{display:block}</style>${html}`);
     await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
-    return page.screenshot({ path, type, ...(type === 'jpeg' ? { quality: 94 } : {}) });
+  };
+  const shoot = async (html, width, height, path) => {
+    await show(html, width, height);
+    return page.screenshot({ path });
   };
 
   const pngs = {};
@@ -83,21 +94,26 @@ try {
   await shoot(homeWallpaper(), 1170, 2532, join(dist, 'wallpaper-home.png'));
   await shoot(lockWallpaper(), 1170, 2532, join(dist, 'wallpaper-lock.png'));
 
-  const pick = apps.test.map((id) => all.find((a) => a.id === id));
+  const kind = (k) => all.filter((a) => a.link === k);
   const sets = [
-    ['test', '1-test-3-icons', 'Brasswork: 3-icon test', 'Adds three test icons. Remove this profile to remove them.', pick],
-    ['stock', '2-apple-apps', 'Brasswork: Apple apps', 'Adds icons for the built-in apps. Remove this profile to remove them.', apps.stock],
-    ['popular', '3-popular-apps', 'Brasswork: popular apps', 'Adds icons for popular apps. Remove this profile to remove them.', apps.popular],
+    ['test', '1-test', 'Brasswork 1: test', 'Three test icons. Remove this profile to remove them.', test.map((id) => all.find((a) => a.id === id))],
+    ['listed', '2-ready', 'Brasswork 2: ready', 'Icons whose app links are published. Remove this profile to remove them.', kind('listed')],
+    ['try', '3-try', 'Brasswork 3: try', 'Icons whose app links are unproven. Remove this profile to remove them.', kind('try')],
+    ['shortcut', '4-needs-shortcuts', 'Brasswork 4: shortcuts', 'Icons that each run a one-step shortcut. Remove this profile to remove them.', kind('shortcut')],
   ];
   for (const [set, file, title, about, list] of sets) writeFileSync(join(dist, `${file}.mobileconfig`), profile(set, title, about, list, pngs));
 
-  const cell = (a) => `<figure><img src="data:image/png;base64,${pngs[a.id].toString('base64')}"><figcaption>${esc(a.label)}</figcaption></figure>`;
-  await page.setViewportSize({ width: 1120, height: 900 });
-  await page.setContent(`<style>*{margin:0;box-sizing:border-box}body{background:linear-gradient(#1b2347,#6d3c66);padding:36px;display:grid;grid-template-columns:repeat(8,1fr);gap:24px 12px;font:600 14px "Liberation Sans"}figure{text-align:center;color:#fff;text-shadow:0 1px 2px #000}img{width:104px;height:104px;border-radius:24px;display:block;margin:0 auto 7px;box-shadow:0 3px 8px #0008}</style>${all.map(cell).join('')}`);
-  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
+  // One picture of every page, in the order the apps sit on the phone.
+  const mark = { listed: '', try: '<i>?</i>', shortcut: '<i>S</i>' };
+  const cell = (a) => `<figure><img src="data:image/png;base64,${pngs[a.id].toString('base64')}">${mark[a.link]}<figcaption>${esc(a.label)}</figcaption></figure>`;
+  await show(`<style>body{background:linear-gradient(#16204a,#6d3c66);padding:28px 28px 8px;font-family:"Liberation Sans";color:#fff;columns:5;column-gap:22px}
+    section{background:#0005;border-radius:26px;padding:16px 10px 18px;margin-bottom:20px;break-inside:avoid}h2{font-size:17px;text-align:center;margin-bottom:14px}section div{display:grid;grid-template-columns:repeat(4,1fr);gap:15px 4px}
+    figure{text-align:center;position:relative}figure img{width:78px;height:78px;border-radius:18px;margin:0 auto 6px;box-shadow:0 2px 6px #0009}figcaption{font-size:11.5px;font-weight:700;white-space:nowrap;text-shadow:0 1px 2px #000;letter-spacing:-.2px}
+    i{position:absolute;right:6px;top:-6px;font:700 12px/20px "Liberation Sans";width:20px;border-radius:10px;background:#fff8e7;color:#3b2a1a}</style>
+    ${pages.map((s) => `<section><h2>${esc(s.name)}</h2><div>${s.apps.map(cell).join('')}</div></section>`).join('')}`, 2110, 700);
   await page.screenshot({ path: join(dist, 'preview-icons.png'), fullPage: true });
 
-  console.log(`${all.length} icons, ${swapped.length} from my-icons${swapped.length ? `: ${swapped.join(', ')}` : ''}`);
+  console.log(`${all.length} icons; ${sets.map(([, f, , , x]) => `${f}: ${x.length}`).join(', ')}; from my-icons: ${swapped.join(', ') || 'none'}`);
 } finally {
   await browser.close();
 }

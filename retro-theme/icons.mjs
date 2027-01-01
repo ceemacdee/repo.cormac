@@ -1,6 +1,8 @@
 // Original artwork for the "Brasswork" theme: everyday objects from the era of
 // tactile, glossy interfaces. Every icon is drawn on a 120 x 120 canvas.
 
+import { more } from './icons-more.mjs';
+
 const PALETTE = {
   gold: ['#ffeeb5', '#dba948', '#8d5d16'],
   steel: ['#ffffff', '#c4cad1', '#7b858f'],
@@ -29,7 +31,9 @@ const c = (x, y, r, f, a = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${
 const e = (x, y, rx, ry, f, a = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${paint(f)}" ${a}/>`;
 const r = (x, y, w, h, q, f, a = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${paint(f)}" ${a}/>`;
 const p = (d, f, a = '') => `<path d="${d}" fill="${paint(f)}" ${a}/>`;
-const l = (d, s, w, a = '') => `<path d="${d}" fill="none" stroke="${paint(s)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${a}/>`;
+// A perfectly straight line has no area to spread a gradient over and would not be drawn, so it gets the middle colour.
+const straight = (d) => /^M[-\d.]+ [-\d.]+ ?[HVhv] ?[-\d.]+$/.test(d.trim());
+const l = (d, s, w, a = '') => `<path d="${d}" fill="none" stroke="${PALETTE[s] && straight(d) ? PALETTE[s][1] : paint(s)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${a}/>`;
 const t = (x, y, size, f, s, a = '') => `<text x="${x}" y="${y}" font-family="Liberation Sans" font-weight="700" font-size="${size}" text-anchor="middle" fill="${paint(f)}" ${a}>${s}</text>`;
 const g = (body, a = '') => `<g ${a}>${body}</g>`;
 const up = (body, a = '') => `<g filter="url(#lift)" ${a}>${body}</g>`;
@@ -195,6 +199,8 @@ const ART = {
   reddit: () => tile('wood', up(r(9, 9, 102, 102, 4, 'leather', edge)) + r(16, 16, 88, 88, 1, 'kraft') + spin(26, (i) => c(20 + ((i * 37) % 80), 21 + ((i * 53) % 78), 1.1, '#7d5523', 'opacity=".55"'))
     + [[22, 24, 38, 32, -5, 'cream', 'red'], [62, 22, 34, 36, 6, 'mint', 'navy'], [24, 62, 34, 34, 4, 'rose', 'moss'], [62, 64, 36, 30, -4, 'mustard', 'red']].map(([x, y, w, h, a, f, pin]) => g(up(r(x, y, w, h, 1, f)) + l(`M${x + 6} ${y + 13} h${w - 12} M${x + 6} ${y + 19} h${w - 17} M${x + 6} ${y + 25} h${w - 14}`, '#4a3c28', 1.8, 'opacity=".6"') + up(c(x + w / 2, y + 4, 3.8, pin, edge)), `transform="rotate(${a} ${x + w / 2} ${y + h / 2})"`)).join('')),
 };
+
+Object.assign(ART, more({ c, e, r, p, l, t, g, up, spin, polar, edge, shine, tile }));
 
 export const iconIds = Object.keys(ART);
 export const iconSvg = (id) => {
