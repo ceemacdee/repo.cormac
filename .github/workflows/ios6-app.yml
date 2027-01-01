@@ -31,7 +31,7 @@ jobs:
           mkdir -p retro-theme/app/built; cp "$RUNNER_TEMP/Retro.ipa" retro-theme/app/built/Retro-without-pictures.ipa
           git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add retro-theme/app/built; git commit -qm "Built app, without pictures [skip ci]"
-          git push origin HEAD:claude/optimistic-heisenberg-xsmf55
+          for i in 1 2 3; do git push origin HEAD:claude/optimistic-heisenberg-xsmf55 && exit 0; git pull -q --rebase origin claude/optimistic-heisenberg-xsmf55; done; exit 1
   simulator:
     runs-on: macos-26
     timeout-minutes: 15
@@ -89,7 +89,7 @@ jobs:
           url=$(grep -o 'http://127[^ ]*mobileconfig' "$T/setup.txt" | head -1); sleep 5; shot safari
           curl -sS -m 10 -D "$T/head" -o "$T/got" "$url"; cmp "$T/got" "$T/sim/Retro.app/setup/icons.mobileconfig" && grep -qi 'x-apple-aspen-config' "$T/head"; say "Safari gets them whole, with the app behind it" $?
           [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "${url%/*}/other")" = 404 ]; say "and nothing else" $?
-          start open; sleep 6; shot opened; grep -q "isn't there: false" "$T/open.txt"; say "knows when an app isn't there" $?
+          start open; for i in $(seq 30); do grep -q 'SELFTEST left' "$T/open.txt" && break; sleep 1; done; sleep 2; shot opened; grep -q "isn't there: false" "$T/open.txt"; say "knows when an app isn't there" $?
           grep -q 'SELFTEST left' "$T/open.txt" && ! grep -q 'by shortcut' "$T/open.txt"; say "opens the right one of several, with no shortcut" $?
           xcrun simctl terminate "$id" com.apple.Preferences; xcrun simctl terminate "$id" retro.theme.ios6; sleep 1
           xcrun simctl openurl "$id" 'ios6theme://open?id=com.apple.Preferences'; sleep 6; shot linked

@@ -10,20 +10,19 @@ import WebKit
 @main
 struct RetroApp: App {
     @Environment(\.scenePhase) private var phase
-    private let phone = Phone()
 
     var body: some Scene {
         WindowGroup {
-            Screen(phone: phone)
+            Screen()
                 .ignoresSafeArea()
                 .statusBarHidden()
                 .persistentSystemOverlays(.hidden)
-                .onOpenURL { phone.opened($0) }
+                .onOpenURL { Phone.shared.opened($0) }
         }
         .onChange(of: phase) { now in
             switch now {
-            case .background: phone.left()
-            case .active: phone.stay.start(); phone.update(); SelfTest.back(phone)
+            case .background: Phone.shared.left()
+            case .active: Phone.shared.stay.start(); Phone.shared.update(); SelfTest.back(Phone.shared)
             default: break
             }
         }
@@ -31,28 +30,34 @@ struct RetroApp: App {
 }
 
 struct Screen: UIViewRepresentable {
-    let phone: Phone
+    func makeUIView(context: Context) -> UIView { Box() }
+    func updateUIView(_ view: UIView, context: Context) {}
+}
 
-    func makeUIView(context: Context) -> UIView {
-        let box = UIView()
-        box.backgroundColor = .black
+/// Holds the page. The page is only made once there is a window for it: a web view made before iOS has started the app
+/// looks right, but the first touch on it ends the app (-[UIGestureRecognizer _delayTouchesForEvent:inPhase:]).
+final class Box: UIView {
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil, subviews.isEmpty else { return }
+        backgroundColor = .black
+        let phone = Phone.shared
         // Volume can only be changed through Apple's own slider, and AirPlay through Apple's own button,
         // so both sit behind the page.
         for part in [phone.volumeView, phone.routeView] as [UIView] {
             part.frame = CGRect(x: 40, y: 300, width: 200, height: 40)
-            box.addSubview(part)
+            addSubview(part)
         }
-        let web = phone.web
-        web.frame = box.bounds
-        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        box.addSubview(web)
-        return box
+        phone.web.frame = bounds
+        phone.web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(phone.web)
     }
-
-    func updateUIView(_ view: UIView, context: Context) {}
 }
 
 final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+    /// Made on first use, which has to be after the app has started: see Box.
+    static let shared = Phone()
+
     let volumeView = MPVolumeView()
     let routeView = AVRoutePickerView()
     let web: WKWebView

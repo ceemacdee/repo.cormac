@@ -4,13 +4,18 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
-    paths: [.github/workflows/ios6-app-27.yml]
+    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', .github/workflows/ios6-app-27.yml]
 concurrency:
   group: ios6-app-27
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  look:
+    runs-on: macos-26
+    timeout-minutes: 5
+    steps:
+      - run: ls /Applications | grep Xcode; xcrun simctl list runtimes; xcrun simctl list devices available | grep -E 'iOS|iPhone' | head -40
   taps:
     runs-on: xcode-27
     timeout-minutes: 20
@@ -18,12 +23,16 @@ jobs:
       fail-fast: false
       matrix:
         test: [testSetup, testControl, testSlideAndButtons]
+        code: [now]
+        include: [{ test: testSetup, code: before }]
     steps:
       - uses: actions/checkout@v4
       - name: Touch every button
         working-directory: retro-theme/app/test/taps
         run: |
           set +e; set -uo pipefail
+          # The version that ended at the first touch on a real iPhone, to know that this test would have seen it.
+          [ "${{ matrix.code }}" = before ] && git fetch -q --depth 1 origin 54ac773693d9516457a550dcc0495d59cb74aef2 && git checkout -q FETCH_HEAD -- ../../App.swift && git diff --cached --stat
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid'])")
           (xcrun simctl boot "$id" || true) &
           command -v xcodegen > /dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen > /dev/null
@@ -33,4 +42,5 @@ jobs:
           xcodebuild test SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/out.txt" 2>&1; result=$?
           grep -E '^TAP|error:|crash|Crash|TEST (SUCC|FAIL)' "$RUNNER_TEMP/out.txt" | cut -c1-300 | head -80
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../crash.py "$f"; done
+          [ "${{ matrix.code }}" = before ] && exit 0
           exit $result
