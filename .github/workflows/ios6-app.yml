@@ -56,7 +56,7 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: |
-          set -uo pipefail
+          set +e; set -uo pipefail
           id=$(cat "$RUNNER_TEMP/id"); T=$RUNNER_TEMP; mkdir -p "$T/shots"; bad=0
           xcrun simctl bootstatus "$id" -b > /dev/null
           xcrun simctl spawn "$id" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 || true
@@ -96,7 +96,7 @@ jobs:
           start stay -nostay YES; sleep 40; echo "left to iOS, it ran for $(grep -c 'beat .* behind' "$T/stay.txt") of 40 seconds"
           start stay; sleep 3; one=$(pid); sleep 37; n=$(grep -c 'beat .* behind' "$T/stay.txt"); echo "kept open, it ran for $n of 40 seconds, process $one then $(pid)"
           [ "$n" -ge 34 ] && [ -n "$one" ] && [ "$one" = "$(pid)" ]; say "still running behind the Home Screen" $?
-          start power; sleep 20; shot power; n=$(grep -c 'beat .* behind' "$T/power.txt"); echo "power button: ran for $n seconds behind the Lock Screen"
+          start power; sleep 20; shot power; n=$(grep -c 'beat .* behind' "$T/power.txt"); echo "power button: ran for $n seconds behind the Lock Screen, $(grep -c 'beat .* in front' "$T/power.txt") in front"; tail -2 "$T/power.txt"
           xcrun simctl launch "$id" retro.theme.ios6 > /dev/null; sleep 3; shot woken
           fi
           grep -hE 'SELFTEST|rror' "$T"/*.txt | grep -v beat | tr -d '\r'
