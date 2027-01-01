@@ -4,6 +4,7 @@
 <title>iOS 6</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{pointer-events:none;-webkit-user-drag:none}
 html,body{width:390px;height:844px;overflow:hidden;background:#000;touch-action:none;color:#fff;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans",Arial,sans-serif}
 .screen{position:absolute;inset:0;overflow:hidden}
 #lock{background:#2f5d80 url(art/wallpaper.jpg) 0 0/390px 844px}
@@ -119,7 +120,7 @@ const buttons = [
   ['cellular', 285, 486, 30, 'Mobile Data', 1], ['bluetooth', 356, 486, 30, 'Bluetooth', 1], ['hotspot', 285, 555, 30, 'Hotspot', 1], ['vpn', 356, 555, 30, 'VPN', 1],
   ['airplay', 697, 359, 40, () => say('airplay')], ['previous', 508, 551, 34, () => say('music', { do: 'previous' })], ['toggle', 612, 551, 36, () => say('music', { do: 'toggle' })], ['next', 710, 551, 34, () => say('music', { do: 'next' })],
   ['rotation', 153, 719, 73, 'Rotation', 1], ['mirror', 333, 719, 71, () => say('airplay')],
-  ['torch', 153, 1078, 73, () => say('torch'), 2], ['timer', 333, 1078, 71, () => open('clock-timer://')], ['calculator', 514, 1078, 71, () => open('calc://')], ['camera', 694, 1078, 71, () => open('camera://')],
+  ['torch', 153, 1078, 73, () => say('torch'), 2], ['timer', 333, 1078, 71, () => open('clock-timer://')], ['calculator', 514, 1078, 71, () => open('calc://')], ['photo', 694, 1078, 71, () => open('camera://')],
   ['alarm', 153, 1258, 71, () => open('clock-alarm://')], ['record', 333, 1258, 73, 'Record', 1], ['remote', 514, 1258, 71, 'Remote'], ['appearance', 694, 1258, 71, 'Appearance'],
   ['songs', 811, 920, 30, () => open('music://')], ['signal', 811, 1036, 30, () => open('App-prefs://')],
 ];
@@ -177,5 +178,6 @@ window.ios6 = { state, show, relock, unlocked() { document.body.classList.add('o
 let sw = null;
 addEventListener('pointerdown', e => sw = [e.clientX, e.clientY], true);
 addEventListener('pointerup', e => { if (!sw) return; const dy = e.clientY - sw[1]; if (!control.classList.contains('on') && sw[1] < 90 && sw[0] > 195 && dy > 60) show('control'); else if (control.classList.contains('on') && sw[1] > 620 && dy < -60) show('lock'); sw = null; }, true);
+addEventListener('dragstart', e => e.preventDefault());
 state({}); say('ready');
 </script></body></html>

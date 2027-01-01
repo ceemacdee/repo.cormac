@@ -3,6 +3,9 @@ on:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
     paths: [retro-theme/app/**, .github/workflows/ios6-app.yml]
+concurrency:
+  group: ios6-app
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
