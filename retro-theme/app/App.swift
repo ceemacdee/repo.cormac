@@ -108,7 +108,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     // MARK: setting up
 
     private func setUp(_ what: String) {
-        let tell = { (words: String) in _ = self.web.evaluateJavaScript("window.setup('\(what)', '\(words)'); null") }
+        let tell = { (words: String) in self.web.evaluateJavaScript("window.setup('\(what)', '\(words)'); null") }
         switch what {
         case "ready": SelfTest.setup(self)
         case "icons":
