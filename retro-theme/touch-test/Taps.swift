@@ -268,6 +268,10 @@ final class Taps: XCTestCase {
         print("TAP locked again, and a second slide: \(app.state != .runningForeground ? "ok   " : "WRONG")"); XCTAssertNotEqual(app.state, .runningForeground)
     }
 
+    /// Only as far as the list of buttons, to see which ones iOS draws.
+    func testGallery() { only = true; testLocked() }
+    private var only = false
+
     /// Puts the button on iOS's own Lock Screen the way a person does, then uses it.
     func testLocked() {
         app.launch(); answer(); let on = row("Turn On Slide to Unlock")
@@ -298,7 +302,7 @@ final class Taps: XCTestCase {
             guard let box = gallery.map({ $0.searchFields.firstMatch }).first(where: { $0.waitForExistence(timeout: 5) }) else { return print("SEEN \(step): nowhere to search") }
             box.tap(); sleep(1); box.typeText(words); sleep(20); photo(step)
         }
-        find("iOS 6", "7-search"); sleep(40); photo("7-search-60s")
+        find("iOS 6", "7-search"); sleep(40); photo("7-search-60s"); if only { sleep(60); return photo("7-search-120s") }
         go(["Slide to Unlock"], "8-chosen"); go(["Add Quick Action"], "9-plus"); find("iOS 6", "9-search"); go(["Feather"], "9-chosen"); go(["Done"], "9-done")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); sleep(3)
         // Opening the app asks iOS to draw both again, with the machine quiet by now.
