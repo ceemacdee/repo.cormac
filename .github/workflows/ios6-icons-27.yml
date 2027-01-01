@@ -14,6 +14,10 @@ jobs:
   ways:
     runs-on: xcode-27
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        motion: [normal, reduced]
     steps:
       - uses: actions/checkout@v4
       - name: Get ready
@@ -29,7 +33,12 @@ jobs:
               if best: print(names[best[0]]); break")
           echo "id=$id" >> "$GITHUB_ENV"
           mkdir -p parts/web "$RUNNER_TEMP/serve"; cp ../app/index.html ../app/setup.html parts/web/; cp ../app/Info.plist parts/; python3 ../app/ashell/test/colours.py parts/web/art; python3 ../app/test/setup.py parts/setup
-          python3 clips.py "$RUNNER_TEMP/serve/clips.mobileconfig"
+          xcrun simctl bootstatus "$id" -b >/dev/null
+          # Settings > Accessibility > Motion: Reduce Motion, and its Prefer Cross-Fade Transitions.
+          if [ "${{ matrix.motion }}" = reduced ]; then for key in ReduceMotionEnabled ReduceMotionReduceSlideTransitionsPreference; do xcrun simctl spawn "$id" defaults write com.apple.Accessibility $key -bool YES; done; fi
+          xcrun simctl spawn "$id" defaults read com.apple.Accessibility 2>/dev/null | grep -i motion || true
+          xcrun simctl shutdown "$id"
+          python3 clips.py "$RUNNER_TEMP/serve/clips.mobileconfig" ~/Library/Developer/CoreSimulator/Devices/$id/data/Library/WebClips
           xcrun simctl boot "$id" || true
           xcodebuild build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | grep -E 'error:|BUILD' || true
       - name: Touch the icons and film it
