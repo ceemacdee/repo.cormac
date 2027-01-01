@@ -1,0 +1,24 @@
+# xcodegen makes a project from this, only so that Apple's own test tool can tap the screen.
+name: Taps
+options: { deploymentTarget: { iOS: "16.0" } }
+settings: { SWIFT_VERSION: "5.0", CODE_SIGNING_ALLOWED: "NO", GENERATE_INFOPLIST_FILE: "NO" }
+targets:
+  Retro:
+    type: application
+    platform: iOS
+    sources:
+      - ../../App.swift
+      - ../../Setup.swift
+      - { path: parts/web, type: folder, buildPhase: resources }
+      - { path: parts/setup, type: folder, buildPhase: resources }
+    settings: { INFOPLIST_FILE: parts/Info.plist, PRODUCT_BUNDLE_IDENTIFIER: retro.theme.ios6, PRODUCT_NAME: Retro }
+  Taps:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Taps.swift]
+    dependencies: [{ target: Retro }]
+    settings: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: retro.theme.taps }
+schemes:
+  Taps:
+    build: { targets: { Retro: all, Taps: [test] } }
+    test: { targets: [Taps] }
