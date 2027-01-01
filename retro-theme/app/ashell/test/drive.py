@@ -9,6 +9,18 @@ shutil.copy(source, os.path.join(DOCS, "iOS6.pyz"))
 seen, results = [], []
 
 
+class Out:
+    """Python on iOS prints to the system log; the build reads the app's own output."""
+    def write(self, text):
+        os.write(1, text.encode())
+
+    def flush(self):
+        pass
+
+
+sys.stdout = sys.stderr = Out()
+
+
 def say(name, ok, more=""):
     results.append(ok)
     print("TEST %s %s %s" % ("ok  " if ok else "FAIL", name, more), flush=True)
