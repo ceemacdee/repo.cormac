@@ -287,11 +287,16 @@ final class Taps: XCTestCase {
             }
             print("SEEN \(step): none of \(words)"); photo(step)
         }
-        go(["Customize", "Customise"], "4-customize"); go(["Lock Screen"], "5-lock"); go(["Remove Flashlight", "Remove Torch", "Remove", "Delete"], "6-minus"); go(["Add Control", "Add Flashlight", "Add"], "7-plus")
-        let find = home.searchFields.firstMatch
-        if find.waitForExistence(timeout: 4) { find.tap(); find.typeText("Slide"); sleep(3); photo("8-search"); names("8-search") }
-        go(["Slide to Unlock"], "9-chosen"); go(["Done"], "10-done")
-        home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 71, dy: home.frame.height - 88)).press(forDuration: 1.2); sleep(4); photo("11-pressed"); names("pressed"); print("SEEN app state \(app.state.rawValue)")
+        go(["Customize", "Customise"], "4-customize"); go(["Remove Flashlight", "Remove Torch"], "5-minus"); go(["Add Quick Action"], "6-plus")
+        let gallery = [home, XCUIApplication(bundleIdentifier: "com.apple.PosterBoard")]
+        if let find = gallery.map({ $0.searchFields.firstMatch }).first(where: { $0.waitForExistence(timeout: 5) }) { find.tap(); sleep(1); find.typeText("iOS 6"); sleep(4); photo("7-search"); names("7-search") }
+        go(["Slide to Unlock"], "8-chosen"); go(["Done"], "9-done")
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); sleep(3)
+        XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("10-locked"); names("10-locked")
+        let arrow = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'slide'")).firstMatch
+        print("SEEN the arrow on the Lock Screen: \(arrow.exists ? "yes \(arrow.frame)" : "no")")
+        if arrow.exists { arrow.press(forDuration: 1.5) } else { home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 71, dy: home.frame.height - 79)).press(forDuration: 1.5) }
+        for n in 1...3 { sleep(2); photo("11-pressed-\(n)"); print("SEEN \(n * 2) s after: app state \(app.state.rawValue), slide \(XCUIApplication(bundleIdentifier: "retro.theme.ios6.slide").state.rawValue)"); answer() }
         let from = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: home.frame.height - 93))
         from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4); photo("12-slid"); print("SEEN app state \(app.state.rawValue)")
     }
