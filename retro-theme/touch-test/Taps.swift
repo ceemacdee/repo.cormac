@@ -128,11 +128,9 @@ final class Taps: XCTestCase {
         if let edit = thing(["Edit"], 4) { press(edit); sleep(2) }; photo("menu")
         guard let add = thing(["Add Widget"], 5) else { see("noadd"); return false }
         press(add); sleep(4); photo("gallery")
-        let search = home.searchFields.firstMatch
-        guard search.waitForExistence(timeout: 10) else { see("nosearch"); return false }
-        press(search); sleep(2); search.typeText("iOS 6"); sleep(5); see("found")
-        let hits = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'iOS 6'")).allElementsBoundByIndex.filter { $0.frame.minY > 130 && $0.elementType != .searchField && $0.frame.height > 20 && $0.frame.height < 400 }
-        guard let hit = hits.first else { return false }
+        let hit = home.cells["iOS 6"].firstMatch // in the list of widgets, not the app's own icon behind it
+        guard hit.waitForExistence(timeout: 10) else { see("notlisted"); return false }
+        print("TAP ok    iOS lists the widget")
         press(hit); sleep(5); see("sizes")
         guard let put = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Add Widget'")).allElementsBoundByIndex.last else { return false }
         press(put); sleep(5); photo("placed")
@@ -174,7 +172,12 @@ final class Taps: XCTestCase {
         }
         func find(_ words: String) {
             let field = cuts.searchFields.firstMatch
-            if field.waitForExistence(timeout: 5) { press(field); sleep(1); field.typeText(words); sleep(3) } else { print("TAP     no search field") }
+            if field.waitForExistence(timeout: 5) {
+                press(field); sleep(2)
+                let tip = cuts.keyboards.buttons["Continue"].firstMatch.exists ? cuts.keyboards.buttons["Continue"].firstMatch : home.buttons["Continue"].firstMatch
+                if tip.exists { press(tip); sleep(1); press(field); sleep(1) } // iOS explains its keyboard the first time
+                photo("typing\(words.count)"); if cuts.keyboards.firstMatch.exists { cuts.typeText(words) } else { print("TAP     no keyboard") }; sleep(3)
+            } else { print("TAP     no search field") }
         }
         for _ in 1...3 where cuts.buttons["Continue"].exists || cuts.buttons["Get Started"].exists { _ = go(["Continue", "Get Started"]) }
         see("library", in: cuts)
