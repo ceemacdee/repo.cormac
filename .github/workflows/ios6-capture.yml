@@ -1,0 +1,26 @@
+# What Apple's own template for a Lock Screen camera looks like: its Info.plist and where it goes in an app.
+name: iOS 6 on the Lock Screen
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/optimistic-heisenberg-xsmf55]
+    paths: [.github/workflows/ios6-capture.yml]
+concurrency:
+  group: ios6-capture
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: xcode-27
+    timeout-minutes: 5
+    steps:
+      - name: Read the template
+        run: |
+          x=$(xcode-select -p); echo "$x"; ls -d /Applications/Xcode*27* || true
+          for d in "$x" /Applications/Xcode_27*.app/Contents/Developer; do
+            find "$d/Platforms/iPhoneOS.platform" "$d/Library/Xcode" -iname '*capture*extension*.xctemplate' 2>/dev/null; done | sort -u | while read -r t; do echo "== $t"; find "$t" -type f | while read -r f; do echo "-- $f"; case "$f" in *.plist) plutil -convert xml1 -o - "$f";; *.swift) cat "$f";; esac; done; done | head -400
+          s=$(ls -d /Applications/Xcode_27*.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk | head -1)
+          cat "$s"/System/Library/Frameworks/LockedCameraCapture.framework/Modules/LockedCameraCapture.swiftmodule/arm64e-apple-ios.swiftinterface | head -150
+          grep -rl securecapture /Applications/Xcode_27*.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/Library 2>/dev/null | head
+          ls /Applications/Xcode_27*.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/Frameworks | grep -i locked
