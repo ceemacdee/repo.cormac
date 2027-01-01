@@ -23,9 +23,9 @@ jobs:
           bash parts.sh device
           xcodebuild build -project Taps.xcodeproj -scheme Taps -configuration Release -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO OTHER_LDFLAGS='-Wl,-headerpad,0x4000' -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/build.txt" 2>&1 || { grep -E 'error:|BUILD' "$RUNNER_TEMP/build.txt" | cut -c1-300 | sort -u | head -40; exit 1; }
           mkdir -p "$RUNNER_TEMP/Payload"; cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/Retro.app" "$RUNNER_TEMP/Payload/"
-          cd "$RUNNER_TEMP/Payload/Retro.app"; find . -type f | sort | head -60; file Retro PlugIns/RetroIcons.appex/RetroIcons
+          cd "$RUNNER_TEMP/Payload/Retro.app"; find . -type f | sort | head -60; file Retro PlugIns/RetroIcons.appex/RetroIcons Extensions/RetroSlide.appex/RetroSlide
           # Without this file iOS doesn't know what the widget's buttons do.
-          python3 -c "import json; d = json.load(open('PlugIns/RetroIcons.appex/Metadata.appintents/extract.actionsdata')); print('buttons:', list(d['actions'])); assert d['actions']"
+          python3 -c "import json; [print(p, 'buttons:', a) or 1 / ('SlideIntent' in a) for p in ('.', 'PlugIns/RetroIcons.appex', 'Extensions/RetroSlide.appex') for a in [list(json.load(open(p + '/Metadata.appintents/extract.actionsdata'))['actions'])]]"
           cd "$RUNNER_TEMP"; zip -qry Retro.ipa Payload
       - name: Keep the app, without the private pictures, on this branch
         run: |
@@ -57,7 +57,7 @@ jobs:
           echo "$id" > "$RUNNER_TEMP/id"
           (xcrun simctl boot "$id" || true) &
           sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web"
-          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift Setup.swift Home.swift ../widget/Layout.swift -o "$sim/Retro"
+          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios18.0-simulator App.swift Setup.swift Home.swift ../widget/Layout.swift ../slide/Intent.swift ../slide/Screen.swift -o "$sim/Retro"
           sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html setup.html home.html "$sim/web/"
           python3 ashell/test/colours.py "$sim/web/art"; python3 test/setup.py "$sim/setup" "$RUNNER_TEMP/widget"
           wait
