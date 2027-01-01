@@ -13,6 +13,7 @@ permissions:
   contents: read
 jobs:
   ways:
+    if: github.event_name == 'workflow_dispatch' # filmed already: only an icon that names its app opens cleanly
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
@@ -63,3 +64,35 @@ jobs:
           grep '^TOUCH' "$RUNNER_TEMP/out.txt" > "$RUNNER_TEMP/touches.txt"; swift frames.swift "$RUNNER_TEMP/film.mp4" "$began" "$RUNNER_TEMP/touches.txt"
           [ "$result" = 0 ] || tail -25 "$RUNNER_TEMP/out.txt" | cut -c1-250
           exit $result
+  layout: # Can the new icon take the place of the real app's, so that nothing is doubled?
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get ready
+        working-directory: retro-theme/touch-test
+        run: |
+          set -euo pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']; version = lambda r: [int(n) for n in re.findall(r'iOS-(\d+)-(\d+)$', r)[0]]
+          for r in sorted((r for r in d if re.search(r'iOS-\d+-\d+$', r)), key=version, reverse=True):
+              names = {x['name']: x['udid'] for x in d[r]}
+              best = [n for p in (r'iPhone \d+e$', r'iPhone \d+ Pro$', r'iPhone \d+$') for n in sorted(names, reverse=True) if re.match(p, n)]
+              if best: print(names[best[0]]); break")
+          echo "id=$id" >> "$GITHUB_ENV"; echo "data=$HOME/Library/Developer/CoreSimulator/Devices/$id/data" >> "$GITHUB_ENV"; data=$HOME/Library/Developer/CoreSimulator/Devices/$id/data
+          mkdir -p parts/web; cp ../app/index.html ../app/setup.html parts/web/; cp ../app/Info.plist parts/; python3 ../app/ashell/test/colours.py parts/web/art; python3 ../app/test/setup.py parts/setup
+          xcrun simctl bootstatus "$id" -b >/dev/null; xcrun simctl shutdown "$id"
+          python3 clips.py "$RUNNER_TEMP/clips.mobileconfig" "$data/Library/WebClips"
+          xcrun simctl bootstatus "$id" -b >/dev/null
+          xcodebuild build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | grep -E 'error:|BUILD' || true
+      - name: Look, swap, and look again
+        working-directory: retro-theme/touch-test
+        run: |
+          set +e; set -uo pipefail
+          look() { xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing Taps/Taps/testLayout -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | grep --line-buffered -E '^TAP|^PHOTO|error:|Test Case' | sed "s/^PHOTO /PHOTO $1/" | cut -c1-600; }
+          look before; sleep 5
+          xcrun simctl shutdown "$id"; python3 layout.py "$data" show; python3 layout.py "$data" swap
+          xcrun simctl bootstatus "$id" -b >/dev/null; sleep 10
+          look swapped; sleep 5
+          xcrun simctl shutdown "$id"; python3 layout.py "$data" show
