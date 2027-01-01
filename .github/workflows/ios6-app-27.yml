@@ -43,8 +43,11 @@ jobs:
         working-directory: retro-theme/touch-test
         run: |
           set +e; set -uo pipefail
+          # Where the app is stuck, if it ever is: its main thread, looked at whenever a test line says so.
+          (while sleep 20; do for p in $(pgrep -x Retro); do sample "$p" 1 -mayDie 2>/dev/null | grep -m1 -A40 'Call graph' | cut -c1-180 > "$RUNNER_TEMP/sample-$(date +%H%M%S).txt"; done; done) & watcher=$!
           xcodebuild test SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|error:|crashed|Test Case|TEST (SUCC|FAIL)' | cut -c1-300; result=${PIPESTATUS[0]}
           sleep 5; for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../app/test/crash.py "$f"; done
-          [ "$result" = 0 ] || tail -25 "$RUNNER_TEMP/out.txt" | cut -c1-250
+          kill $watcher 2>/dev/null
+          if [ "$result" != 0 ]; then tail -25 "$RUNNER_TEMP/out.txt" | cut -c1-250; for f in $(ls "$RUNNER_TEMP"/sample-*.txt 2>/dev/null | tail -3); do echo "STUCK? $f"; head -30 "$f"; done; fi
           [ "${{ matrix.code }}" = before ] && exit 0
           exit $result

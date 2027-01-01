@@ -290,7 +290,9 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 /// Keeps the app running behind the real Lock Screen and the Home Screen until the iPhone restarts or the app is swiped
 /// away. iOS only leaves an app running while it plays sound, so this plays silence, mixed under everything else.
 final class StayOpen: NSObject {
-    private var player: AVAudioPlayer?
+    private var player: AVAudioPlayer? // only touched on `sound`
+    /// iOS can take seconds to answer about sound. Asked from the main thread, the whole screen would wait with it.
+    private let sound = DispatchQueue(label: "retro.sound", qos: .userInitiated)
     private var locked = false
     private var stateToken: Int32 = -1
 
@@ -308,7 +310,7 @@ final class StayOpen: NSObject {
 
     @objc func start() {
         guard !UserDefaults.standard.bool(forKey: "nostay") else { return }
-        DispatchQueue.main.async {
+        sound.async {
             let session = AVAudioSession.sharedInstance()
             try? session.setCategory(.playback, options: .mixWithOthers)
             try? session.setActive(true)
@@ -321,7 +323,7 @@ final class StayOpen: NSObject {
     }
 
     @objc private func soundRestarted() {
-        player = nil
+        sound.async { self.player = nil }
         start()
     }
 

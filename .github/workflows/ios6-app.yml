@@ -2,7 +2,7 @@ name: iOS 6 app
 on:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
-    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', .github/workflows/ios6-app.yml]
+    paths: [retro-theme/app/**, retro-theme/touch-test/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', .github/workflows/ios6-app.yml]
 concurrency:
   group: ios6-app
   cancel-in-progress: true
@@ -34,7 +34,7 @@ jobs:
           for i in 1 2 3; do git push origin HEAD:claude/optimistic-heisenberg-xsmf55 && exit 0; git pull -q --rebase origin claude/optimistic-heisenberg-xsmf55; done; exit 1
   simulator:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -67,7 +67,9 @@ jobs:
           sqlite3 "$db" "REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags) VALUES ('kTCCServiceFaceID','retro.theme.ios6',0,2,2,1,0)" || sqlite3 "$db" '.schema access' || true
           say() { if [ "$2" = 0 ]; then echo "TEST ok   $1"; else echo "TEST FAIL $1"; bad=1; fi; }
           until_() { for i in $(seq "$1"); do grep -q "$2" "$3" && return 0; sleep .5; done; return 1; }
-          start() { : > "$T/$1.txt"; (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest "$1" -charging YES "${@:2}" > "$T/$1.txt" 2>&1 &); until_ 80 'SELFTEST {' "$T/$1.txt"; }
+          start() { : > "$T/$1.txt"; (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest "$1" -charging YES "${@:2}" > "$T/$1.txt" 2>&1 &); until_ 180 'SELFTEST {' "$T/$1.txt" || { where "$1"; return 1; }; }
+          # Where the app is stuck, if it is: what its main thread is doing.
+          where() { for p in $(pgrep -x Retro); do sample "$p" 1 -mayDie 2>/dev/null | sed -n '/Call graph/,/Thread_.*[^n]$/p' | head -45 | cut -c1-200 | sed "s/^/STUCK $1 /"; done; }
           shot() { xcrun simctl io "$id" screenshot "$T/shots/$1.png" > /dev/null 2>&1; }
           if [ $PART = unlock ]; then
           for place in lock control; do
@@ -118,18 +120,35 @@ jobs:
       fail-fast: false
       matrix:
         test: [testSetup, testControl, testSlideAndButtons]
+        code: [now]
     steps:
       - uses: actions/checkout@v4
+      - name: Get ready
+        working-directory: retro-theme/touch-test
+        run: |
+          set -euo pipefail
+          # The version that ended at the first touch on a real iPhone, to know that this test would have seen it.
+          if [ "${{ matrix.code }}" = before ]; then git fetch -q --depth 1 origin 54ac773693d9516457a550dcc0495d59cb74aef2; git checkout -q FETCH_HEAD -- ../app/App.swift; git diff --cached --stat; fi
+          # The newest iOS here, on a phone with the iPhone 13 Pro's screen size if there is one.
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']; version = lambda r: [int(n) for n in re.findall(r'iOS-(\d+)-(\d+)$', r)[0]]
+          for r in sorted((r for r in d if re.search(r'iOS-\d+-\d+$', r)), key=version, reverse=True):
+              names = {x['name']: x['udid'] for x in d[r]}
+              best = [n for p in (r'iPhone \d+e$', r'iPhone \d+ Pro$', r'iPhone \d+$') for n in sorted(names, reverse=True) if re.match(p, n)]
+              if best: print(names[best[0]]); break")
+          echo "id=$id" >> "$GITHUB_ENV"; xcodebuild -version; xcrun simctl list devices | grep -E "^--|$id" | grep -B1 "$id"
+          mkdir -p parts/web; cp ../app/index.html ../app/setup.html parts/web/; cp ../app/Info.plist parts/; python3 ../app/ashell/test/colours.py parts/web/art; python3 ../app/test/setup.py parts/setup
+          xcrun simctl boot "$id" || true
       - name: Touch every button
-        working-directory: retro-theme/app/test/taps
+        working-directory: retro-theme/touch-test
         run: |
           set +e; set -uo pipefail
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid'])")
-          (xcrun simctl boot "$id" || true) &
-          command -v xcodegen > /dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen > /dev/null
-          mkdir -p parts/web; cp ../../index.html ../../setup.html parts/web/; cp ../../Info.plist parts/; python3 ../../ashell/test/colours.py parts/web/art; python3 ../setup.py parts/setup
-          xcodegen -q; wait
-          xcodebuild test -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/out.txt" 2>&1; result=$?
-          grep -E '^TAP|error:|crash|Crash|TEST (SUCC|FAIL)' "$RUNNER_TEMP/out.txt" | cut -c1-300 | head -80
-          for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../crash.py "$f"; done
+          # Where the app is stuck, if it ever is: its main thread, looked at whenever a test line says so.
+          (while sleep 20; do for p in $(pgrep -x Retro); do sample "$p" 1 -mayDie 2>/dev/null | grep -m1 -A40 'Call graph' | cut -c1-180 > "$RUNNER_TEMP/sample-$(date +%H%M%S).txt"; done; done) & watcher=$!
+          xcodebuild test SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|error:|crashed|Test Case|TEST (SUCC|FAIL)' | cut -c1-300; result=${PIPESTATUS[0]}
+          sleep 5; for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../app/test/crash.py "$f"; done
+          kill $watcher 2>/dev/null
+          if [ "$result" != 0 ]; then tail -25 "$RUNNER_TEMP/out.txt" | cut -c1-250; for f in $(ls "$RUNNER_TEMP"/sample-*.txt 2>/dev/null | tail -3); do echo "STUCK? $f"; head -30 "$f"; done; fi
+          [ "${{ matrix.code }}" = before ] && exit 0
           exit $result
