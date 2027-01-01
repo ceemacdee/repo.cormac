@@ -27,18 +27,29 @@ final class Taps: XCTestCase {
         check(what)
     }
 
+    /// Safari comes up over the app, sometimes only after a few seconds. Say yes there, then go back to the app.
+    func icons() {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        let opened = safari.wait(for: .runningForeground, timeout: 40)
+        print("TAP \(opened ? "ok   " : "MISSING") Safari opens for the icons"); XCTAssert(opened, "Safari")
+        let allow = safari.buttons["Allow"].firstMatch
+        let asked = allow.waitForExistence(timeout: 30)
+        print("TAP \(asked ? "ok   " : "MISSING") Safari asks to download the icons"); XCTAssert(asked, "Allow")
+        if asked { allow.tap() }
+        let said = NSPredicate(format: "label CONTAINS[c] 'profile' AND label CONTAINS[c] 'settings'")
+        let took = [safari, home].contains { $0.descendants(matching: .any).matching(said).firstMatch.waitForExistence(timeout: 15) }
+        print("TAP \(took ? "ok   " : "MISSING") the icons are downloaded, ready in Settings"); XCTAssert(took, "profile")
+        if !took { print("TAP texts: \((safari.staticTexts.allElementsBoundByIndex + home.alerts.staticTexts.allElementsBoundByIndex).prefix(12).map(\.label))") }
+        app.activate(); sleep(2); check("back from Safari")
+    }
+
     func testSetup() {
         app.launch(); sleep(4)
         for name in ["Save to Photos", "Show the iOS 6 Lock Screen", "Install the Icons", "Done"] {
             let button = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             guard button.waitForExistence(timeout: 8) else { print("TAP MISSING \(name)"); XCTFail(name); continue }
-            button.tap(); check(name)
-            if name == "Install the Icons" {
-                // Safari comes up over the app, sometimes only after a few seconds. Then back to the app, as a person would.
-                let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-                print("TAP \(safari.wait(for: .runningForeground, timeout: 25) ? "ok   " : "MISSING") Safari opens for the icons")
-                sleep(2); app.activate(); sleep(2); check("back from Safari")
-            }
+            button.tap()
+            if name == "Install the Icons" { icons() } else { check(name) }
         }
         let gone = !app.webViews.buttons["Done"].exists
         print("TAP \(gone ? "ok   " : "MISSING") the lock screen replaces the setup screen")
