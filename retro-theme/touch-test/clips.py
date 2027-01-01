@@ -1,7 +1,7 @@
 """python3 clips.py <out.mobileconfig> [WebClips folder]: plain icons that each open another app in a different way, to see what every way looks like.
 
 iOS 27 drops TargetApplicationBundleIdentifier from a profile a person installs, so no icon here uses it. "Direct" is the kind of icon that names
-the app itself; a profile can't make one, so it is put straight into the simulator."""
+the app itself; a profile can't make one, so they are all put straight into the simulator."""
 import os, plistlib, struct, sys, uuid, zlib
 
 def png(colour):
@@ -20,8 +20,12 @@ for name, colour, link, full in ways:
              Label=name, URL=link, Icon=png(colour), FullScreen=full, IsRemovable=True, Precomposed=True, IgnoreManifestScope=True)
     clips.append(c)
 plistlib.dump(dict(PayloadType="Configuration", PayloadVersion=1, PayloadIdentifier="retro.clips", PayloadUUID=made("all"), PayloadDisplayName="Ways", PayloadContent=clips), open(sys.argv[1], "wb"))
-if len(sys.argv) > 2:
-    place = os.path.join(sys.argv[2], "Direct.webclip"); os.makedirs(place, exist_ok=True); open(os.path.join(place, "icon.png"), "wb").write(png((200, 30, 30)))
-    plistlib.dump(dict(ApplicationBundleIdentifier="com.apple.MobileAddressBook", ApplicationBundleVersion=1, ClassicMode=False, ConfigurationIsManaged=False, ContentMode="UIWebClipContentModeRecommended",
-                       FullScreen=True, IconIsPrecomposed=True, IconIsScreenShotBased=False, IgnoreManifestScope=False, IsAppClip=False, Orientations=0, ScenelessBackgroundLaunch=False,
-                       Title="Direct", WebClipStatusBarStyle="UIWebClipStatusBarStyleDefault", RemovalDisallowed=False), open(os.path.join(place, "Info.plist"), "wb"))
+def place(name, colour, **more):
+    folder = os.path.join(sys.argv[2], made(name).replace("-", "") + ".webclip"); os.makedirs(folder, exist_ok=True)
+    open(os.path.join(folder, "icon.png"), "wb").write(png(colour))
+    plistlib.dump(dict(ApplicationBundleVersion=1, ClassicMode=False, ConfigurationIsManaged=False, ContentMode="UIWebClipContentModeRecommended", IconIsPrecomposed=True, IconIsScreenShotBased=False,
+                       IgnoreManifestScope=True, IsAppClip=False, Orientations=0, ScenelessBackgroundLaunch=False, Title=name, WebClipStatusBarStyle="UIWebClipStatusBarStyleDefault", **more), open(os.path.join(folder, "Info.plist"), "wb"))
+
+if len(sys.argv) > 2:  # all of them straight into the simulator, the way iOS 27 writes them when the profile is installed
+    place("Direct", (200, 30, 30), FullScreen=True, ApplicationBundleIdentifier="com.apple.MobileAddressBook")
+    for name, colour, link, full in ways: place(name, colour, FullScreen=full, URL=link)

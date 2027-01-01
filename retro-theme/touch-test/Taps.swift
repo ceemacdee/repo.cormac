@@ -77,12 +77,20 @@ final class Taps: XCTestCase {
     func testWays() {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         app.launch(); sleep(4); answer(); XCUIDevice.shared.press(.home); sleep(2)
+        print("TAP     icons: \(home.icons.allElementsBoundByIndex.map { $0.label })"); photo("home")
+        if !home.icons["Link"].exists { install(safari, settings) }
+        touch()
+    }
+
+    /// Only if iOS didn't pick up the icons that were put in place.
+    func install(_ safari: XCUIApplication, _ settings: XCUIApplication) {
         var asked = false
-        for _ in 1...4 where !asked {
+        for _ in 1...6 where !asked {
+            for name in ["Continue", "Not Now", "Done", "Close"] where safari.state == .runningForeground && safari.buttons[name].firstMatch.exists { safari.buttons[name].firstMatch.tap(); sleep(1) }
             XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8123/clips.mobileconfig")!)
             asked = safari.buttons["Allow"].firstMatch.waitForExistence(timeout: 20)
         }
-        print("TAP \(asked ? "ok   " : "MISSING") Safari asks"); XCTAssert(asked)
+        print("TAP \(asked ? "ok   " : "MISSING") Safari asks"); XCTAssert(asked); guard asked else { photo("safari"); return }
         safari.buttons["Allow"].firstMatch.tap(); sleep(3); photo("allowed")
         settings.launch(); sleep(3)
         let row = settings.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Profile Downloaded'")).firstMatch
@@ -97,6 +105,9 @@ final class Taps: XCTestCase {
             if let last = all.last(where: { $0.isHittable }) { last.tap() } else { print("TAP     buttons: \(settings.buttons.allElementsBoundByIndex.map { $0.label })") }
             sleep(3); photo("install\(n)")
         }
+    }
+
+    func touch() {
         let opens = ["Direct": "com.apple.MobileAddressBook", "Link": "com.apple.Preferences", "LinkPlain": "com.apple.Maps", "Through": "com.apple.mobilecal"]
         for name in ["Direct", "Link", "LinkPlain", "Through"] {
             XCUIApplication(bundleIdentifier: opens[name]!).launch(); sleep(5) // opened before, as on a phone in use
