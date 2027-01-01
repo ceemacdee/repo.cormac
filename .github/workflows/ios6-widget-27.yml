@@ -42,7 +42,7 @@ jobs:
           xcrun simctl bootstatus "$id" >/dev/null
           xcrun simctl io "$id" recordVideo --codec h264 --force "$RUNNER_TEMP/film.mp4" 2>"$RUNNER_TEMP/rec.txt" & film=$!
           for i in $(seq 200); do grep -q 'Recording started' "$RUNNER_TEMP/rec.txt" && break; sleep 0.1; done; began=$(python3 -c 'import time; print(time.time())')
-          xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|^TOUCH|^PHOTO|error:|crashed|Test Case|TEST (EXEC|SUCC|FAIL)' | cut -c1-900; result=${PIPESTATUS[0]}
+          xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|^TOUCH|^PHOTO|error:|crashed|Test Case|TEST (EXEC|SUCC|FAIL)' | cut -c1-1500; result=${PIPESTATUS[0]}
           kill -INT $film; wait $film; true
           xcrun simctl spawn "$id" log show --last 12m --style compact --predicate 'eventMessage CONTAINS "RETROWIDGET" OR (process == "RetroIcons" AND messageType >= 16) OR (eventMessage CONTAINS "retro.theme.ios6" AND (eventMessage CONTAINS[c] "trusted" OR eventMessage CONTAINS[c] "denied" OR eventMessage CONTAINS[c] "OpenURL" OR eventMessage CONTAINS[c] "not allowed"))' 2>/dev/null | cut -c1-360 | sed 's/^/LOG /' | tail -50
           grep '^TOUCH' "$RUNNER_TEMP/out.txt" > "$RUNNER_TEMP/touches.txt"; swift frames.swift "$RUNNER_TEMP/film.mp4" "$began" "$RUNNER_TEMP/touches.txt"
