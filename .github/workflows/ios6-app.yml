@@ -22,8 +22,8 @@ jobs:
           set -euo pipefail
           xcodebuild -version
           app=$RUNNER_TEMP/Payload/Retro.app; mkdir -p "$app/web"
-          xcrun -sdk iphoneos swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-ios16.0 -Xlinker -headerpad -Xlinker 0x4000 App.swift -o "$app/Retro"
-          cp Info.plist "$app/"; cp index.html "$app/web/"; printf 'APPL????' > "$app/PkgInfo"
+          xcrun -sdk iphoneos swiftc -O -swift-version 5 -parse-as-library -target arm64-apple-ios16.0 -Xlinker -headerpad -Xlinker 0x4000 App.swift Setup.swift -o "$app/Retro"
+          cp Info.plist "$app/"; cp index.html setup.html "$app/web/"; printf 'APPL????' > "$app/PkgInfo"
           (cd "$RUNNER_TEMP" && zip -qry Retro.ipa Payload)
       - name: Keep the app, without the private pictures, on this branch
         run: |
@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [unlock, stay]
+        part: [unlock, stay, setup]
     steps:
       - uses: actions/checkout@v4
       - name: Build it for the simulator
@@ -48,9 +48,9 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid'])"); echo "$id" > "$RUNNER_TEMP/id"
           (xcrun simctl boot "$id" || true) &
           sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web"
-          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift -o "$sim/Retro"
-          sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html "$sim/web/"
-          python3 ashell/test/colours.py "$sim/web/art"
+          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift Setup.swift -o "$sim/Retro"
+          sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html setup.html "$sim/web/"
+          python3 ashell/test/colours.py "$sim/web/art"; python3 test/setup.py "$sim/setup"
           wait
       - name: Try it
         env:
@@ -83,6 +83,13 @@ jobs:
           xcrun simctl launch "$id" retro.theme.ios6 > /dev/null
           until_ 30 'SELFTEST back \[false,false,0,false\]' "$T/unlock.txt"; say "opened again, and locked again" $?
           shot again
+          elif [ $PART = setup ]; then
+          start setup; say "the setup screen opens first" $?; sleep 2; shot setup
+          until_ 20 'SELFTEST icons at http' "$T/setup.txt"; say "the icons are offered" $?
+          url=$(grep -o 'http://127[^ ]*mobileconfig' "$T/setup.txt" | head -1); sleep 5; shot safari
+          curl -sS -m 10 -D "$T/head" -o "$T/got" "$url"; cmp "$T/got" "$T/sim/Retro.app/setup/icons.mobileconfig" && grep -qi 'x-apple-aspen-config' "$T/head"; say "Safari gets them whole, with the app behind it" $?
+          [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "${url%/*}/other")" = 404 ]; say "and nothing else" $?
+          start open; sleep 5; shot opened; grep -h 'opened by' "$T/open.txt"; grep -q 'SELFTEST left' "$T/open.txt"; say "opens another app by its name" $?
           else
           # Behind the Home Screen for 40 seconds: first as iOS would have it, then kept open.
           pid() { xcrun simctl spawn "$id" launchctl list | awk '/retro.theme.ios6/{print $1}'; }
@@ -94,7 +101,7 @@ jobs:
           fi
           grep -hE 'SELFTEST|rror' "$T"/*.txt | grep -v beat | tr -d '\r'
           ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i retro | head -3 || true
-          for s in lock control unlock after again power woken; do [ -f "$T/shots/$s.png" ] || continue; sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
+          for s in lock control unlock after again power woken setup safari opened; do [ -f "$T/shots/$s.png" ] || continue; sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
           [ $bad = 0 ] && echo "TEST DONE PASS" || { echo "TEST DONE FAILED"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()

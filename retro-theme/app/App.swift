@@ -80,9 +80,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         web.scrollView.contentInsetAdjustmentBehavior = .never
         routeView.prioritizesVideoDevices = true
 
-        if let page = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web") {
-            web.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
-        }
+        load(UserDefaults.standard.bool(forKey: "isSetUp") || (SelfTest.isOn && !SelfTest.isSetup) ? "index" : "setup")
 
         UIDevice.current.isBatteryMonitoringEnabled = true
         stay.start()
@@ -100,6 +98,37 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         if MPMediaLibrary.authorizationStatus() == .authorized { music.beginGeneratingPlaybackNotifications() }
     }
 
+    private func load(_ name: String) {
+        ready = false
+        guard let page = Bundle.main.url(forResource: name, withExtension: "html", subdirectory: "web") else { return }
+        web.scrollView.isScrollEnabled = name == "setup"
+        web.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
+    }
+
+    // MARK: setting up
+
+    private func setUp(_ what: String) {
+        let tell = { (words: String) in _ = self.web.evaluateJavaScript("window.setup('\(what)', '\(words)'); null") }
+        switch what {
+        case "ready": SelfTest.setup(self)
+        case "icons":
+            server?.start { url in
+                SelfTest.note("icons at \(url?.absoluteString ?? "nowhere")")
+                guard let url else { return tell("Try again") }
+                UIApplication.shared.open(url)
+            }
+        case "wallpaper": Wallpaper.save(part("wallpaper.png")) { tell($0 ? "Saved" : "Not allowed") }
+        case "nudge": stay.askToNudge { tell($0 ? "On" : "Off") }
+        case "done":
+            UserDefaults.standard.set(true, forKey: "isSetUp")
+            load("index")
+        default: break
+        }
+    }
+
+    private func part(_ name: String) -> URL? { Bundle.main.url(forResource: name, withExtension: nil, subdirectory: "setup") }
+    private lazy var server = IconServer(file: part("icons.mobileconfig"))
+
     // MARK: what the page asks for
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -109,7 +138,6 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             ready = true
             update()
             show(wanted)
-            stay.askToNudge()
             SelfTest.run(self)
         case "unlock": unlock()
         case "home": goHome()
@@ -122,12 +150,15 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         case "torch": toggleTorch()
         case "music": control(body["do"] as? String ?? "")
         case "airplay": press(in: routeView)
+        case "setup": setUp(body["do"] as? String ?? "")
+        case "quit": load("setup")
         default: break
         }
     }
 
     func opened(_ url: URL) {
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+        if url.host == "open" { return Opener.open(items ?? []) }
         undo = items?.first { $0.name == "undo" }?.value
         show(url.host == "control" ? "control" : "lock")
     }
@@ -298,9 +329,8 @@ final class StayOpen: NSObject {
 
     /// No app may open itself. But it may send a notification, and in iOS 27 a Shortcuts automation can answer one by
     /// opening the app. Without the automation, tapping the notification does the same.
-    func askToNudge() {
-        guard !SelfTest.isOn else { return }
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
+    func askToNudge(_ done: @escaping (Bool) -> Void) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { ok, _ in DispatchQueue.main.async { done(ok) } }
     }
 
     @objc private func phoneLocked() { locked = true }
@@ -343,12 +373,19 @@ final class StayOpen: NSObject {
     }
 }
 
-/// `-selftest lock|control|unlock|stay|power` prints whether the page and the phone can talk to each other. Used by the build.
+/// `-selftest setup|lock|control|unlock|stay|power|open` prints whether the page and the phone can talk to each other. Used by the build.
 enum SelfTest {
     private static let place = UserDefaults.standard.string(forKey: "selftest")
     private static var hasLeft = false
     private static var beats = 0
     static var isOn: Bool { place != nil }
+    static var isSetup: Bool { place == "setup" }
+
+    static func setup(_ phone: Phone) {
+        guard isSetup else { return }
+        note("{setup}")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { phone.web.evaluateJavaScript("document.querySelector('[data-do=icons]').click(); null") }
+    }
 
     static func note(_ text: String) {
         guard place != nil else { return }
@@ -380,6 +417,7 @@ enum SelfTest {
                 if place == "stay" || place == "power" { beat() }
                 if place == "stay" { phone.web.evaluateJavaScript("say('home'); null") }
                 if place == "power" { pressPower() }
+                if place == "open" { note("opened by its name: \(Opener.app("com.apple.Preferences"))") }
             }
         }
     }

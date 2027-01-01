@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=390,viewport-fit=cover,user-scalable=no"><title>Set up</title><style>
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font:17px/22px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#000;background:#c5ccd4 repeating-linear-gradient(90deg,#c5ccd4 0 5px,#cbd2d8 5px 7px);min-height:100vh;padding-bottom:48px}
+header{position:sticky;top:0;padding:54px 10px 0;height:98px;background:linear-gradient(#b0bccd 54px,#889bb3 76px,#8195af 76px,#6d84a2);border-bottom:1px solid #2d3642;box-shadow:0 1px 3px rgba(0,0,0,.4);text-align:center;color:#fff;font-weight:700;font-size:20px;line-height:43px;text-shadow:0 -1px 0 rgba(0,0,0,.5);z-index:1}
+header button{position:absolute;right:8px;bottom:6px;height:31px;padding:0 12px;border-radius:5px;border:1px solid #2f4470;background:linear-gradient(#7b9ae3,#3b69d6 50%,#2159d1 50%,#2260dd);color:#fff;font:700 13px/29px "Helvetica Neue",Helvetica,sans-serif;text-shadow:0 -1px 0 rgba(0,0,0,.5)}
+h2{font-size:17px;color:#4c566c;text-shadow:0 1px 0 #fff;margin:22px 20px 8px}
+.row{display:flex;align-items:center;width:calc(100% - 20px);margin:0 10px;min-height:46px;padding:0 12px;background:#fff;border:1px solid #a9abae;border-radius:10px;font:700 17px/22px "Helvetica Neue",Helvetica,sans-serif;color:#000;text-align:left;box-shadow:0 1px 0 rgba(255,255,255,.7)}
+.row:active{background:linear-gradient(#058cf5,#015de6);color:#fff}
+.row span{margin-left:auto;font-weight:400;color:#385487;padding:0 8px}.row:active span{color:#fff}
+.row:after{content:"";width:8px;height:8px;border:solid #7f7f7f;border-width:3px 3px 0 0;transform:rotate(45deg)}
+ol,p{color:#4c566c;font-size:14.500px;line-height:19px;text-shadow:0 1px 0 #fff;margin:8px 22px 0}ol{padding-left:18px}li{margin-bottom:3px}
+</style></head><body>
+<header>iOS 6<button id="done">Done</button></header>
+<h2>1. Icons</h2>
+<button class="row" data-do="icons">Install the Icons<span></span></button>
+<ol><li>Safari opens. Tap <b>Allow</b>.</li><li>Open <b>Settings</b>, tap <b>Profile Downloaded</b> at the top, then <b>Install</b>.</li><li>The new icons appear beside your old ones. Move them onto their own pages, then hold an empty spot, tap the <b>dots</b> and untick the old pages. Nothing is deleted.</li></ol>
+<h2>2. Wallpaper</h2>
+<button class="row" data-do="wallpaper">Save to Photos<span></span></button>
+<p>Then <b>Settings &gt; Wallpaper &gt; Add New Wallpaper &gt; Photos</b>, and choose <b>Set as Wallpaper Pair</b>.</p>
+<h2>3. After You Unlock</h2>
+<button class="row" data-do="nudge">Show the iOS 6 Lock Screen<span></span></button>
+<ol><li>Tap <b>Allow</b>.</li><li>In <b>Shortcuts</b>, make an automation: <b>Notification</b>, choose <b>iOS 6</b>, <b>Run Immediately</b>, then <b>Open App</b> and <b>iOS 6</b>.</li></ol>
+<p style="margin-top:22px">After a restart, open iOS 6 once. Swiping it away in the app switcher closes it too. Hold the lock screen's clock for two seconds to come back here.</p>
+<script>
+const say = m => window.webkit?.messageHandlers?.ios?.postMessage(m);
+for (const row of document.querySelectorAll('.row')) row.addEventListener('click', () => say({ cmd: 'setup', do: row.dataset.do }));
+document.querySelector('#done').addEventListener('click', () => say({ cmd: 'setup', do: 'done' }));
+window.setup = (what, words) => document.querySelector(`[data-do=${what}] span`).textContent = words;
+say({ cmd: 'setup', do: 'ready' });
+</script></body></html>
