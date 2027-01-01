@@ -100,10 +100,32 @@ struct IconView: View {
     }
 
     @ViewBuilder private func opening<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {
+        #if TRIAL
+        if ["calendar", "photos"].contains(icon.id), let link = icon.link { Button(intent: OpenItself(link), label: label).buttonStyle(.plain) }
+        else if let link = icon.link.flatMap({ URL(string: $0) }) { Button(intent: OpenLink(link), label: label).buttonStyle(.plain) }
+        else { Button(intent: OpenApp(icon.apps ?? []), label: label).buttonStyle(.plain) }
+        #else
         if let link = icon.link.flatMap({ URL(string: $0) }) { Button(intent: OpenLink(link), label: label).buttonStyle(.plain) }
         else { Button(intent: OpenApp(icon.apps ?? []), label: label).buttonStyle(.plain) }
+        #endif
     }
 }
+
+#if TRIAL
+/// Another way to open a link, to compare on film.
+struct OpenItself: AppIntent {
+    static let title: LocalizedStringResource = "Open Itself"
+    static let isDiscoverable = false
+    static let openAppWhenRun = false
+    @Parameter(title: "Link") var link: String
+    init() {}
+    init(_ link: String) { self.link = link }
+    @MainActor func perform() async throws -> some IntentResult {
+        EnvironmentValues().openURL(URL(string: link)!) { NSLog("RETROWIDGET itself \(link): \($0)") }
+        return .result()
+    }
+}
+#endif
 
 /// Opens an app by its link, straight from the Home Screen.
 struct OpenLink: AppIntent {

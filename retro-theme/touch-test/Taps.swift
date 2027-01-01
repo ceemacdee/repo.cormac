@@ -102,45 +102,58 @@ final class Taps: XCTestCase {
         }
     }
 
-    func see(_ what: String) { print("TAP     \(what): \(home.buttons.allElementsBoundByIndex.filter { $0.isHittable }.prefix(30).map { $0.label })"); photo(what) }
-
-    /// Puts the trial widget on the Home Screen the way a person does, then touches each of its squares.
-    func testWidget() {
-        app.launch(); sleep(5); answer(); XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2); home.swipeLeft(); sleep(2)
-        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5); sleep(2); see("editing")
-        if home.buttons["Edit"].firstMatch.exists { home.buttons["Edit"].firstMatch.tap(); sleep(2) }
-        let add = home.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Add Widget' OR label == 'Add'")).firstMatch
-        if add.exists { add.tap() }; sleep(4); see("gallery")
-        let search = home.searchFields.firstMatch
-        if search.waitForExistence(timeout: 8) { search.tap(); sleep(1); search.typeText("iOS 6"); sleep(4) }; see("found")
-        let named = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'iOS 6' AND (elementType == 75 OR elementType == 9 OR elementType == 48)"))
-        if let hit = named.allElementsBoundByIndex.last(where: { $0.isHittable && $0.frame.minY > 90 }) { hit.tap(); sleep(4) }; see("sizes")
-        home.swipeLeft(); sleep(2); see("size2")
-        let put = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Add Widget'")).allElementsBoundByIndex.last { $0.isHittable }
-        put?.tap(); sleep(4); see("placed")
-        if home.buttons["Done"].firstMatch.exists { home.buttons["Done"].firstMatch.tap() } else { XCUIDevice.shared.press(.home) }; sleep(4); see("widget")
-        let opens = ["WLink": "com.apple.Maps", "WItself": "com.apple.mobilecal", "WID": "com.apple.MobileAddressBook", "WOwn": "retro.theme.ios6"]
-        for name in ["WLink", "WItself", "WID", "WOwn"] {
-            XCUIApplication(bundleIdentifier: opens[name]!).launch(); sleep(5); answer(); XCUIDevice.shared.press(.home); sleep(3)
-            let square = home.descendants(matching: .any).matching(NSPredicate(format: "label == %@", name)).firstMatch
-            for _ in 0..<4 where !(square.exists && square.isHittable) { home.swipeLeft(); sleep(2) }
-            guard square.exists else { print("TAP MISSING \(name)"); photo("no\(name)"); continue }
-            let spot = square.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            print("TOUCH \(name) \(Date().timeIntervalSince1970)"); spot.tap(); sleep(8)
-            let front = ["retro.theme.ios6", "com.apple.shortcuts", opens[name]!].filter { XCUIApplication(bundleIdentifier: $0).state == .runningForeground }
-            print("TAP \(front.contains(opens[name]!) ? "ok   " : "WRONG") \(name): in front \(front)"); photo("after\(name)")
+    /// What is on the Home Screen now, from one look at it: asking each button whether it can be touched is slow, and can end the test.
+    func see(_ what: String) {
+        let names = home.debugDescription.split(separator: "\n").compactMap { line -> String? in
+            guard let from = line.range(of: "label: '"), let kind = line.split(separator: ",").first else { return nil }
+            return kind.trimmingCharacters(in: .whitespaces) + " " + line[from.upperBound...].prefix(40)
         }
-        // Apple's own way, where the person picks the app.
-        XCUIDevice.shared.press(.home); sleep(3)
-        let any = home.descendants(matching: .any).matching(NSPredicate(format: "label == 'WEmpty'")).firstMatch
-        for _ in 0..<4 where !(any.exists && any.isHittable) { home.swipeLeft(); sleep(2) }
-        guard any.exists else { return }
-        any.press(forDuration: 2); sleep(2); see("menu")
-        home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Edit Widget'")).firstMatch.tap(); sleep(3); see("settings1")
-        let row = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'First icon'")).firstMatch
-        if row.exists { row.tap(); sleep(4); see("picker"); photo("picker2") }
-        for line in home.debugDescription.split(separator: "\n").filter({ $0.contains("label:") }).suffix(60) { print("TAP       \(line.trimmingCharacters(in: .whitespaces).prefix(150))") }
+        print("TAP     \(what): \(Array(NSOrderedSet(array: names)).prefix(45))"); photo(what)
     }
+
+    /// The first thing on the screen whose label is, or starts with, one of these.
+    func thing(_ names: [String], _ seconds: Double = 8) -> XCUIElement? {
+        let found = home.descendants(matching: .any).matching(NSPredicate(format: "label IN[c] %@ OR (label BEGINSWITH[c] %@)", names, names[0])).firstMatch
+        return found.waitForExistence(timeout: seconds) ? found : nil
+    }
+
+    func press(_ thing: XCUIElement) { thing.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+
+    /// Puts Page 1 on the Home Screen the way a person does.
+    func addPage() -> Bool {
+        app.launch(); sleep(5); answer(); XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2); home.swipeLeft(); sleep(2)
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5); sleep(2); photo("editing")
+        if let edit = thing(["Edit"], 4) { press(edit); sleep(2) }; photo("menu")
+        guard let add = thing(["Add Widget"], 5) else { see("noadd"); return false }
+        press(add); sleep(4); photo("gallery")
+        let search = home.searchFields.firstMatch
+        guard search.waitForExistence(timeout: 10) else { see("nosearch"); return false }
+        press(search); sleep(2); search.typeText("iOS 6"); sleep(5); see("found")
+        let hits = home.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'iOS 6'")).allElementsBoundByIndex.filter { $0.frame.minY > 130 && $0.elementType != .searchField && $0.frame.height > 20 && $0.frame.height < 400 }
+        guard let hit = hits.first else { return false }
+        press(hit); sleep(5); see("sizes")
+        guard let put = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Add Widget'")).allElementsBoundByIndex.last else { return false }
+        press(put); sleep(5); photo("placed")
+        if let done = thing(["Done"], 4) { press(done) } else { XCUIDevice.shared.press(.home) }
+        sleep(5); see("page")
+        return thing(["TMaps"], 10) != nil
+    }
+
+    /// Touches these icons of the real widget. The film shows what a person would see.
+    func icons(_ names: [(String, String)]) {
+        guard addPage() else { print("TAP MISSING the page"); return XCTFail("no widget") }
+        if let one = thing(["TMaps"]), let other = thing(["Icon 23"]) { print("TAP     icons from \(one.frame) to \(other.frame)") }
+        for (name, id) in names {
+            XCUIApplication(bundleIdentifier: id).launch(); sleep(5); answer(); XCUIDevice.shared.press(.home); sleep(3)
+            guard let icon = thing([name]) else { print("TAP MISSING \(name)"); photo("no\(name)"); XCTFail(name); continue }
+            print("TOUCH \(name) \(Date().timeIntervalSince1970)"); press(icon); sleep(8)
+            let front = ["retro.theme.ios6", "com.apple.shortcuts", id].filter { XCUIApplication(bundleIdentifier: $0).state == .runningForeground }
+            print("TAP \(front == [id] ? "ok   " : "WRONG") \(name): in front \(front)"); photo("after\(name)"); XCTAssertEqual(front, [id], name)
+        }
+    }
+    func testLinks() { icons([("TMaps", "com.apple.Maps"), ("TFiles", "com.apple.DocumentsApp")]) }
+    func testIDs() { icons([("TContacts", "com.apple.MobileAddressBook"), ("TReminders", "com.apple.reminders")]) }
+    func testItself() { icons([("TCalendar", "com.apple.mobilecal"), ("TPhotos", "com.apple.mobileslideshow")]) }
 
     func testSetup() {
         app.launch(); sleep(4)
