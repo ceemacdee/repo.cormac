@@ -2,7 +2,7 @@ name: iOS 6 app
 on:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
-    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', retro-theme/widget/**, .github/workflows/ios6-app.yml]
+    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', retro-theme/widget/**, retro-theme/slide/**, .github/workflows/ios6-app.yml]
 concurrency:
   group: ios6-app
   cancel-in-progress: true

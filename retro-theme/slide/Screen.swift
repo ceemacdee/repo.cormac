@@ -272,7 +272,7 @@ private struct Camera: View {
         let rows: [CGFloat], height: CGFloat
         func path(in rect: CGRect) -> Path { Path { p in for y in rows { p.addRect(CGRect(x: 13, y: y, width: 24, height: height)) } } }
     }
-    private struct Body: Shape {
+    private struct Case: Shape {
         func path(in rect: CGRect) -> Path {
             var p = Path(roundedRect: CGRect(x: 9.4, y: 30.5, width: 31.2, height: 18.5), cornerRadius: 2.6, style: .circular)
             p.addLines([CGPoint(x: 18, y: 30.5), CGPoint(x: 20.2, y: 26.9), CGPoint(x: 29.8, y: 26.9), CGPoint(x: 32, y: 30.5)]); p.closeSubpath()
@@ -284,7 +284,7 @@ private struct Camera: View {
         ZStack {
             Lines(rows: [13, 18, 55, 60], height: 2).fill(.black.opacity(0.55))
             Lines(rows: [15, 20, 57, 62], height: 1).fill(.white.opacity(0.16))
-            Body().fill(LinearGradient(stops: [.init(color: .white, location: 0.36), .init(color: Art.grey(220), location: 0.66)], startPoint: .top, endPoint: .bottom), style: FillStyle(eoFill: true)).opacity(0.86)
+            Case().fill(LinearGradient(stops: [.init(color: .white, location: 0.36), .init(color: Art.grey(220), location: 0.66)], startPoint: .top, endPoint: .bottom), style: FillStyle(eoFill: true)).opacity(0.86)
         }
     }
 }
