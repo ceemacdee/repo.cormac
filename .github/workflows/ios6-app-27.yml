@@ -18,8 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         test: [testSetup, testControl, testSlideAndButtons]
-        code: [now]
-        include: [{ test: testSetup, code: before }]
+        code: [now] # "before" is the version that ended at the first touch; this test does see it
     steps:
       - uses: actions/checkout@v4
       - name: Get ready
@@ -51,3 +50,89 @@ jobs:
           if [ "$result" != 0 ]; then tail -25 "$RUNNER_TEMP/out.txt" | cut -c1-250; for f in $(ls "$RUNNER_TEMP"/sample-*.txt 2>/dev/null | tail -3); do echo "STUCK? $f"; head -30 "$f"; done; fi
           [ "${{ matrix.code }}" = before ] && exit 0
           exit $result
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [unlock]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build it for the simulator
+        working-directory: retro-theme/app
+        run: |
+          set -euo pipefail
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']; version = lambda r: [int(n) for n in re.findall(r'iOS-(\d+)-(\d+)$', r)[0]]
+          for r in sorted((r for r in d if re.search(r'iOS-\d+-\d+$', r)), key=version, reverse=True):
+              names = {x['name']: x['udid'] for x in d[r]}
+              best = [n for p in (r'iPhone \d+e$', r'iPhone \d+ Pro$', r'iPhone \d+$') for n in sorted(names, reverse=True) if re.match(p, n)]
+              if best: print(names[best[0]]); break")
+          echo "$id" > "$RUNNER_TEMP/id"
+          (xcrun simctl boot "$id" || true) &
+          sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web"
+          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift Setup.swift -o "$sim/Retro"
+          sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html setup.html "$sim/web/"
+          python3 ashell/test/colours.py "$sim/web/art"; python3 test/setup.py "$sim/setup"
+          wait
+      - name: Try it
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set +e; set -uo pipefail
+          id=$(cat "$RUNNER_TEMP/id"); T=$RUNNER_TEMP; mkdir -p "$T/shots"; bad=0
+          xcrun simctl bootstatus "$id" -b > /dev/null
+          xcrun simctl spawn "$id" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 || true
+          xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit.enrollmentChanged || true
+          xcrun simctl install "$id" "$T/sim/Retro.app"
+          # Say yes to "Do you want to allow iOS 6 to use Face ID?" ahead of time; nobody is here to tap it.
+          db=~/Library/Developer/CoreSimulator/Devices/$id/data/Library/TCC/TCC.db
+          sqlite3 "$db" "REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags) VALUES ('kTCCServiceFaceID','retro.theme.ios6',0,2,2,1,0)" || sqlite3 "$db" '.schema access' || true
+          say() { if [ "$2" = 0 ]; then echo "TEST ok   $1"; else echo "TEST FAIL $1"; bad=1; fi; }
+          until_() { for i in $(seq "$1"); do grep -q "$2" "$3" && return 0; sleep .5; done; return 1; }
+          start() { : > "$T/$1.txt"; (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest "$1" -charging YES "${@:2}" > "$T/$1.txt" 2>&1 &); until_ 180 'SELFTEST {' "$T/$1.txt" || { where "$1"; return 1; }; }
+          # Where the app is stuck, if it is: what its main thread is doing.
+          where() { for p in $(pgrep -x Retro); do sample "$p" 1 -mayDie 2>/dev/null | sed -n '/Call graph/,/Thread_.*[^n]$/p' | head -45 | cut -c1-200 | sed "s/^/STUCK $1 /"; done; }
+          shot() { xcrun simctl io "$id" screenshot "$T/shots/$1.png" > /dev/null 2>&1; }
+          if [ $PART = unlock ]; then
+          for place in lock control; do
+            start $place; say "$place: the page answers" $?; shot $place
+            grep -q '"walls":\[39,39\],"missing":0' "$T/$place.txt"; say "$place: the pictures load" $?
+          done
+          grep -q '"control":true' "$T/control.txt"; say "the Control icon" $?
+          start unlock; sleep 2; shot unlock
+          for i in $(seq 20); do grep -q 'SELFTEST asked' "$T/unlock.txt" && break; xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit_Sim.pearl.match; sleep 2; done
+          until_ 10 'SELFTEST asked true 0' "$T/unlock.txt"; say "Face ID answers" $?
+          until_ 20 'SELFTEST left' "$T/unlock.txt"; say "then the Home Screen" $?
+          sleep 2; shot after
+          xcrun simctl launch "$id" retro.theme.ios6 > /dev/null
+          until_ 30 'SELFTEST back \[false,false,0,false\]' "$T/unlock.txt"; say "opened again, and locked again" $?
+          shot again
+          elif [ $PART = setup ]; then
+          start setup; say "the setup screen opens first" $?; sleep 2; shot setup
+          until_ 20 'SELFTEST icons at http' "$T/setup.txt"; say "the icons are offered" $?
+          url=$(grep -o 'http://127[^ ]*mobileconfig' "$T/setup.txt" | head -1); sleep 5; shot safari
+          curl -sS -m 10 -D "$T/head" -o "$T/got" "$url"; cmp "$T/got" "$T/sim/Retro.app/setup/icons.mobileconfig" && grep -qi 'x-apple-aspen-config' "$T/head"; say "Safari gets them whole, with the app behind it" $?
+          [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "${url%/*}/other")" = 404 ]; say "and nothing else" $?
+          start open; for i in $(seq 30); do grep -q 'SELFTEST left' "$T/open.txt" && break; sleep 1; done; sleep 2; shot opened; grep -q "isn't there: false" "$T/open.txt"; say "knows when an app isn't there" $?
+          grep -q 'SELFTEST left' "$T/open.txt" && ! grep -q 'by shortcut' "$T/open.txt"; say "opens the right one of several, with no shortcut" $?
+          xcrun simctl terminate "$id" com.apple.Preferences; xcrun simctl terminate "$id" retro.theme.ios6; sleep 1
+          xcrun simctl openurl "$id" 'ios6theme://open?id=com.apple.Preferences'; sleep 6; shot linked
+          else
+          # Behind the Home Screen for 40 seconds: first as iOS would have it, then kept open.
+          pid() { xcrun simctl spawn "$id" launchctl list | awk '/retro.theme.ios6/{print $1}'; }
+          start stay -nostay YES; sleep 40; echo "left to iOS, it ran for $(grep -c 'beat .* behind' "$T/stay.txt") of 40 seconds"
+          start stay; sleep 3; one=$(pid); sleep 37; n=$(grep -c 'beat .* behind' "$T/stay.txt"); echo "kept open, it ran for $n of 40 seconds, process $one then $(pid)"
+          [ "$n" -ge 34 ] && [ -n "$one" ] && [ "$one" = "$(pid)" ]; say "still running behind the Home Screen" $?
+          fi
+          grep -hE 'SELFTEST|rror' "$T"/*.txt | grep -v beat | tr -d '\r'
+          ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i retro | head -3 || true
+          for s in lock control unlock after again power woken setup safari opened linked; do [ -f "$T/shots/$s.png" ] || continue; sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
+          [ $bad = 0 ] && echo "TEST DONE PASS" || { echo "TEST DONE FAILED"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.part }}
+          path: ${{ runner.temp }}/shots/*.png
