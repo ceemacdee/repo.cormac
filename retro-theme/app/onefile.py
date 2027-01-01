@@ -3,7 +3,7 @@ into the built app, so there is one thing to install.
 
 <private folder> has AppIcon60x60@2x.png, @3x.png and art/. <icons folder> has the icon profiles made by build.mjs (2-ready, 3-try,
 4-needs-shortcuts), control-centre-icon.mobileconfig and wallpaper-1170x2532.png. ids.json, if there, gives the App Store's own name
-for apps that have no link: {"BOM Weather": "au.gov.bom.metview"}."""
+for each app, or several where apps share a name: {"BOM Weather": "au.gov.bom.metview", "Piano": ["one", "two"]}."""
 import json, os, plistlib, sys, uuid, zipfile
 from urllib.parse import quote, unquote
 
@@ -16,7 +16,8 @@ ids = json.loads(read(icons, "ids.json")) if os.path.exists(os.path.join(icons, 
 
 def through(clip, name, url=None):
     """An icon whose link isn't certain goes through the app, which tries everything it knows."""
-    parts = [("url", url), ("id", ids.get(name)), ("shortcut", "Open " + name)]
+    found = ids.get(name, [])
+    parts = [("url", url), *(("id", i) for i in ([found] if isinstance(found, str) else found)), ("shortcut", "Open " + name)]
     return dict(clip, URL="ios6theme://open?" + "&".join("%s=%s" % (k, quote(v, safe="")) for k, v in parts if v))
 
 

@@ -89,7 +89,10 @@ jobs:
           url=$(grep -o 'http://127[^ ]*mobileconfig' "$T/setup.txt" | head -1); sleep 5; shot safari
           curl -sS -m 10 -D "$T/head" -o "$T/got" "$url"; cmp "$T/got" "$T/sim/Retro.app/setup/icons.mobileconfig" && grep -qi 'x-apple-aspen-config' "$T/head"; say "Safari gets them whole, with the app behind it" $?
           [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "${url%/*}/other")" = 404 ]; say "and nothing else" $?
-          start open; sleep 5; shot opened; grep -h 'opened by' "$T/open.txt"; grep -q 'SELFTEST left' "$T/open.txt"; say "opens another app by its name" $?
+          start open; sleep 6; shot opened; grep -q "isn't there: false" "$T/open.txt"; say "knows when an app isn't there" $?
+          grep -q 'SELFTEST left' "$T/open.txt" && ! grep -q 'by shortcut' "$T/open.txt"; say "opens the right one of several, with no shortcut" $?
+          xcrun simctl terminate "$id" com.apple.Preferences; xcrun simctl terminate "$id" retro.theme.ios6; sleep 1
+          xcrun simctl openurl "$id" 'ios6theme://open?id=com.apple.Preferences'; sleep 6; shot linked
           else
           # Behind the Home Screen for 40 seconds: first as iOS would have it, then kept open.
           pid() { xcrun simctl spawn "$id" launchctl list | awk '/retro.theme.ios6/{print $1}'; }
@@ -101,7 +104,7 @@ jobs:
           fi
           grep -hE 'SELFTEST|rror' "$T"/*.txt | grep -v beat | tr -d '\r'
           ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i retro | head -3 || true
-          for s in lock control unlock after again power woken setup safari opened; do [ -f "$T/shots/$s.png" ] || continue; sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
+          for s in lock control unlock after again power woken setup safari opened linked; do [ -f "$T/shots/$s.png" ] || continue; sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
           [ $bad = 0 ] && echo "TEST DONE PASS" || { echo "TEST DONE FAILED"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()

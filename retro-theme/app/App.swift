@@ -158,7 +158,12 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     func opened(_ url: URL) {
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
-        if url.host == "open" { return Opener.open(items ?? []) }
+        if url.host == "open" {
+            // Plain black on the way through, not a glimpse of the lock screen.
+            web.isHidden = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.web.isHidden = false }
+            return Opener.open(items ?? [])
+        }
         undo = items?.first { $0.name == "undo" }?.value
         show(url.host == "control" ? "control" : "lock")
     }
@@ -167,6 +172,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     func left() {
         wanted = "lock"
         show("lock")
+        web.isHidden = false
         stay.start()
         SelfTest.note("left")
     }
@@ -417,7 +423,10 @@ enum SelfTest {
                 if place == "stay" || place == "power" { beat() }
                 if place == "stay" { phone.web.evaluateJavaScript("say('home'); null") }
                 if place == "power" { pressPower() }
-                if place == "open" { note("opened by its name: \(Opener.app("com.apple.Preferences"))") }
+                if place == "open" { 
+                    note("an app that isn't there: \(Opener.app("retro.not.there"))")
+                    phone.opened(URL(string: "ios6theme://open?url=retronotthere%3A%2F%2F&id=retro.not.there&id=com.apple.Preferences&shortcut=Open%20Settings")!)
+                }
             }
         }
     }
