@@ -7,7 +7,7 @@ app = project.new_target(:application, 'Retro', :ios, '16.0', nil, :swift)
 taps = project.new_target(:ui_test_bundle, 'Taps', :ios, '16.0', nil, :swift)
 taps.add_dependency(app)
 app.add_file_references(%w[../app/App.swift ../app/Setup.swift].map { |f| project.main_group.new_file(f) })
-taps.add_file_references([project.main_group.new_file('../app/test/taps/Taps.swift')])
+taps.add_file_references([project.main_group.new_file('Taps.swift')])
 %w[parts/web parts/setup].each do |folder|
   file = project.main_group.new_file(folder)
   file.last_known_file_type = 'folder'
