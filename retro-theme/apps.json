@@ -62,7 +62,7 @@
         { "id": "shortcuts", "label": "Workflow", "now": "Shortcuts", "link": "listed", "url": "shortcuts://" },
         { "id": "messenger", "label": "Messenger", "now": "Messenger", "link": "listed", "url": "fb-messenger://" },
         { "id": "shazam", "label": "Shazam", "now": "Shazam", "link": "listed", "url": "shazam://" },
-        { "id": "tiktok", "label": "Musical.ly", "now": "TikTok", "link": "listed", "url": "tiktok://" },
+        { "id": "tiktok", "label": "TikTok", "now": "TikTok", "link": "listed", "url": "tiktok://" },
         { "id": "netflix", "label": "Netflix", "now": "Netflix", "link": "listed", "url": "nflx://" },
         { "id": "yuka", "label": "Yuka", "now": "Yuka", "link": "try", "url": "yuka://" },
         { "id": "librariesvic", "label": "LibrariesVic", "now": "LibrariesVic", "link": "shortcut" },

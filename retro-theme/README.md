@@ -75,7 +75,7 @@ apps back from the App Library.
 
 ## Names changed
 X is Twitter, TV is Videos, Wallet is Passbook, News is Newsstand, Files is iCloud Drive, Shortcuts
-is Workflow, TikTok is Musical.ly, BetterSleep is Relax Melodies, Prime Video is Instant Video, PS
+is Workflow, BetterSleep is Relax Melodies, Prime Video is Instant Video, PS
 App is PlayStation and Drive is Google Drive.
 
 ## Links
