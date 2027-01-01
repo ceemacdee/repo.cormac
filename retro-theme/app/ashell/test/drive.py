@@ -1,5 +1,5 @@
 """Runs in the stand-in app: installs the download as an iPhone would, then checks that the screens and the phone talk."""
-import json, os, runpy, shutil, sys, threading, time, traceback
+import ctypes, json, os, runpy, shutil, sys, threading, time, traceback
 
 HOME = os.path.expanduser("~")
 DOCS = os.path.join(HOME, "Documents")
@@ -24,6 +24,12 @@ sys.stdout = sys.stderr = Out()
 def say(name, ok, more=""):
     results.append(ok)
     print("TEST %s %s %s" % ("ok  " if ok else "FAIL", name, more), flush=True)
+
+
+def shot(name):
+    """Waits until the build has taken its picture."""
+    print("SHOT " + name, flush=True)
+    until(lambda: os.path.exists(os.path.join(DOCS, "shot-" + name)), 30)
 
 
 def until(test, seconds=12):
@@ -64,7 +70,7 @@ def first():
     bar = o.main(lambda: o.call(o.ID_, o.call(o.ID_, p.scene, "statusBarManager"), "description") and
                  o.call(o.BOOL_, o.call(o.ID_, p.scene, "statusBarManager"), "isStatusBarHidden"))
     say("iOS's own status bar is hidden", bar is True, bar)
-    time.sleep(2); print("SHOT lock", flush=True); time.sleep(4)
+    time.sleep(1); shot("lock")
     p.tell("say('brightness',{value:.2});say('brightness',{value:.8})")
     time.sleep(1.5)
     say("brightness", True, o.main(p._look))
@@ -79,18 +85,22 @@ def first():
     # From the Home Screen icon while it's running
     p.open("ashellmini:ios6%20control")
     say("the Control icon", bool(until(lambda: ask(p, "document.querySelector('#control').classList.contains('on')"), 6)))
-    time.sleep(.5); print("SHOT control", flush=True); time.sleep(4)
+    time.sleep(.5); shot("control")
     p.open("ashellmini:ls"); time.sleep(1)          # the log must show QUEUED ashellmini:ls
     p.show("lock"); time.sleep(.5)
     c = o.main(lambda: o.new("LAContext"))
     can = o.main(lambda: o.call(o.BOOL_, c, "canEvaluatePolicy:error:", (o.LONG_, 1), (o.ID_, None)))
     say("Face ID without a declaration", True, {"allowed": can, "kind": o.main(lambda: o.call(o.LONG_, c, "biometryType"))})
-    p.tell("say('unlock')"); time.sleep(3)
-    print("SHOT unlock", flush=True)
-    a = until(lambda: next((m for m in seen if m.get("cmd") == "asked"), None), 25)
-    say("unlock asked and the app is still alive", bool(ask(p, "1")), a)
-    print("SHOT after", flush=True); time.sleep(4)
-    time.sleep(1)
+    p.tell("say('unlock')"); time.sleep(2.5)
+    shot("unlock")
+    ctypes.CDLL(None).notify_post(b"com.apple.BiometricKit_Sim.pearl.match")       # the simulator's "that's the right face"
+    a = until(lambda: next((m for m in seen if m.get("cmd") == "asked"), None), 12)
+    say("Face ID answers", bool(a and a["ok"]), a)
+    say("then the Home Screen", bool(until(lambda: o.main(p._look)["away"], 5)))
+    shot("after")                                       # the build opens it again here, as a tap on the icon would
+    say("back in front", bool(until(lambda: not o.main(p._look)["away"], 20)))
+    say("and locked again", ask(p, "[document.body.classList.contains('open'),x,document.querySelector('#control').classList.contains('on')]") == [False, 0, False])
+    shot("again")
     p.tell("say('quit')")
 
 
@@ -114,7 +124,6 @@ def guard(f):
 
 
 try:
-    import ctypes
     sys.path.insert(0, os.path.join(DOCS, "iOS6.pyz"))
     import ios6screen
     for n, v in (("ID_", ios6screen.ID), ("BOOL_", ctypes.c_bool), ("LONG_", ctypes.c_long)):
