@@ -18,8 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: What iOS 27 offers
         run: |
-          f=$(find "$(xcrun --sdk iphonesimulator --show-sdk-path)" -path '*AppIntents.framework*' -name 'arm64-apple-ios-simulator.swiftinterface' | head -1); echo "$f"
-          grep -n -A22 -E 'struct (SystemShortcut|RunSystemShortcutIntent)\b|extension AppIntents\.(SystemShortcut|RunSystemShortcutIntent)\b' "$f" | sed 's/^/API /' | cut -c1-260 | head -150
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path); files=$(grep -rl --include='*arm64*.swiftinterface' -E 'struct (RunSystemShortcutIntent|SystemShortcut) ' "$sdk/System" "$sdk/usr" 2>/dev/null | head -3); echo "$files"
+          for f in $files; do grep -n -A24 -E 'struct (SystemShortcut|RunSystemShortcutIntent) |extension [A-Za-z_.]*(SystemShortcut|RunSystemShortcutIntent) ' "$f" | sed 's/^/API /' | cut -c1-260 | head -150; done
       - name: Get ready
         working-directory: retro-theme/touch-test
         run: |
@@ -32,7 +32,7 @@ jobs:
               best = [n for p in (r'iPhone \d+e$', r'iPhone \d+ Pro$', r'iPhone \d+$') for n in sorted(names, reverse=True) if re.match(p, n)]
               if best: print(names[best[0]]); break")
           echo "id=$id" >> "$GITHUB_ENV"; (xcrun simctl boot "$id" || true) &
-          mkdir -p parts/web; cp ../app/index.html ../app/setup.html parts/web/; cp ../app/Info.plist parts/; python3 ../app/ashell/test/colours.py parts/web/art; python3 ../app/test/setup.py parts/setup
+          mkdir -p parts/web; cp ../app/index.html ../app/setup.html parts/web/; cp ../app/Info.plist parts/; plutil -remove CFBundleSupportedPlatforms parts/Info.plist; python3 ../app/ashell/test/colours.py parts/web/art; python3 ../app/test/setup.py parts/setup
           set +e; xcodebuild build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/build.txt" 2>&1; built=$?
           grep -E 'error:|BUILD|warning: .*Trial' "$RUNNER_TEMP/build.txt" | cut -c1-300 | sort -u | head -30; find "$RUNNER_TEMP/dd/Build/Products" -name '*.appex' | head; exit $built
       - name: Touch the widget and film it
