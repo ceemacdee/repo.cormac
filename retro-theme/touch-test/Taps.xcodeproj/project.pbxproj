@@ -7,73 +7,84 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		082AD77B8B35177C1D72C220 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ABE69BE1C07679E07D01347 /* Layout.swift */; };
-		1329B9B40E4A816DAD99F5DD /* Intent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3884C66ED6FC9308EB9A10 /* Intent.swift */; };
-		178292CD4FD506D33D524C20 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = C0B7102BF5ECB98C61196DD1 /* icons */; };
-		1970BA27D2717B89780BC761 /* RetroSlide.appex in Embed the lock screen */ = {isa = PBXBuildFile; fileRef = C2CB750FFEB3292B423C9C6F /* RetroSlide.appex */; };
-		206A15F627580568E4DC3857 /* layout.json in Resources */ = {isa = PBXBuildFile; fileRef = F3B96817C7398C7FC35CA40B /* layout.json */; };
-		209E3FEE985F41ED0FA69056 /* art in Resources */ = {isa = PBXBuildFile; fileRef = D10D91A109FE3FA8F9AD28D3 /* art */; };
-		21D1A130F57D52454288FD9B /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B83A9F8B2E2A35D181A0FE5 /* Screen.swift */; };
-		3B3BE64A793C745F088B8DD4 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B83A9F8B2E2A35D181A0FE5 /* Screen.swift */; };
-		5F5000B68CEE6DDEE9923500 /* Intent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3884C66ED6FC9308EB9A10 /* Intent.swift */; };
-		66F8A8C0590A7877722F390F /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B800DFF4492AA6E90CBAE8 /* Setup.swift */; };
-		7420C8459DEE30ABF3601F38 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B96CA5A2593EECC9BB18C365 /* Icons.swift */; };
-		860A5780DAC2A7DB77C74F78 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8398BE2A894E0AE22676175B /* Home.swift */; };
-		861C979A740BBB6A6859A8E2 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ABE69BE1C07679E07D01347 /* Layout.swift */; };
-		8ED5E4C79D6B0ED66E75F78C /* Taps.swift in Sources */ = {isa = PBXBuildFile; fileRef = E975A68035A8F08B69F88B67 /* Taps.swift */; };
-		956415B87EF31A682CA71125 /* RetroIcons.appex in Embed the widget */ = {isa = PBXBuildFile; fileRef = 7DCDD8EC8705F976BD588DC3 /* RetroIcons.appex */; };
-		9632E9C593BB8AE86A056E36 /* web in Resources */ = {isa = PBXBuildFile; fileRef = 8E1EC66F7BBAB0B93BC369D2 /* web */; };
-		967D1D222E632DA68820ADA3 /* Intent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F3884C66ED6FC9308EB9A10 /* Intent.swift */; };
-		9B20CD43C00C49E998464062 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C0A6DE1A96625A02B26E2F9 /* App.swift */; };
-		C810D97E235ACE510DF443FB /* setup in Resources */ = {isa = PBXBuildFile; fileRef = 9ED4858F7F9AFE154A534DA7 /* setup */; };
-		DAD865E072FF8EDE52BA3A8A /* Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2498EFF3FDFE8201E0EA544A /* Extension.swift */; };
-		F5EC5F10A6060B5B11161A1F /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ABE69BE1C07679E07D01347 /* Layout.swift */; };
-		FB7A66A139835A40DB62ADAE /* Viewfinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 629A53AD6FFF179EFEDB3806 /* Viewfinder.swift */; };
+		0035595E4549D85AE7784059 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF190E71A5DDD062C4D00F2 /* Layout.swift */; };
+		06AC90D0BA6516A07E7F5257 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ADBAD87BED95F5E0F4F7AEE /* Home.swift */; };
+		215B6D4BEDA9347188461ADF /* Intent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2425382DA2CBF8801526A0 /* Intent.swift */; };
+		34AC148F28269B974016F885 /* setup in Resources */ = {isa = PBXBuildFile; fileRef = 9BEE83CEE6426D8671968D4C /* setup */; };
+		3A7F642AB1811E570CF3A8CB /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF190E71A5DDD062C4D00F2 /* Layout.swift */; };
+		49897AA2C15D810749D8E315 /* RetroIcons.appex in Embed the widget */ = {isa = PBXBuildFile; fileRef = B8E873B794B9EC0EC026E8E5 /* RetroIcons.appex */; };
+		4D4EB23B9F980C3E15D14C86 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 876EA02C2A0E097CDE3135E8 /* Icons.swift */; };
+		4EBF583D3CA3ABA2811CB19C /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FF190E71A5DDD062C4D00F2 /* Layout.swift */; };
+		58F9179361C6637D8B443625 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8776146291C93A845642892 /* App.swift */; };
+		5E40F0D409CE7975532F94EF /* RetroButton.appex in Embed the widget */ = {isa = PBXBuildFile; fileRef = C2D9915A36E0EF31963E8D23 /* RetroButton.appex */; };
+		6AD3D60C804E1D8CBAFFE8B0 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28A9279444BE46B534ABE4 /* Screen.swift */; };
+		75E0E7C2EF96DB453BD795B8 /* Intent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2425382DA2CBF8801526A0 /* Intent.swift */; };
+		76BD5BD751AB002AABE6F722 /* layout.json in Resources */ = {isa = PBXBuildFile; fileRef = 0239F2FCAF990A710A04F6A6 /* layout.json */; };
+		782D1AAE8EC63C866F1F3320 /* Taps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02EE95B2668C1D12D626ABAF /* Taps.swift */; };
+		78992E0A93B374A966A0E2AD /* Viewfinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EF8CE7C17789AC4CF6DEC79 /* Viewfinder.swift */; };
+		81537798CD575EF1CBDD6BE3 /* Button.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5997ACDC7A52398B256DC3B0 /* Button.swift */; };
+		83D40CAFA005B1D2D6874371 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 5C8E8A08ED8C2508E6D5C03B /* icons */; };
+		88A6E2230C3DB503E245D566 /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D99B4133878B4C0490F7F80A /* Setup.swift */; };
+		AA71A5A74EF8F94ABED783B4 /* Intent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2425382DA2CBF8801526A0 /* Intent.swift */; };
+		C6E377ADCA867C5F40A7ADBD /* Intent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2425382DA2CBF8801526A0 /* Intent.swift */; };
+		C8FC178C6DE5E46E90C6D760 /* Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A65F669FB0A8689E68395190 /* Extension.swift */; };
+		E3B5911C023D6E96B297977D /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA28A9279444BE46B534ABE4 /* Screen.swift */; };
+		E4196A34E56E1AF64523A551 /* RetroSlide.appex in Embed the lock screen */ = {isa = PBXBuildFile; fileRef = 304EF57168F6395748C0F5A4 /* RetroSlide.appex */; };
+		EF6F3BDD3C5C7D20FF63408F /* web in Resources */ = {isa = PBXBuildFile; fileRef = DFD6A2155814216EA9F5E628 /* web */; };
+		FC70C3B151EE70D1A07700F8 /* art in Resources */ = {isa = PBXBuildFile; fileRef = B0E8FCB9F31B427CAF3EE640 /* art */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		79B4B0109D83D0A702D9D809 /* PBXContainerItemProxy */ = {
+		116A3898845720E14A42CA13 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = A4DDA62047ACA04B14562ABA /* Project object */;
+			containerPortal = A56878B380CA5BF772001BB8 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = E8217C45D753328A4BE78DA4;
-			remoteInfo = RetroSlide;
+			remoteGlobalIDString = BC19E63FDC707E4988C93930;
+			remoteInfo = RetroButton;
 		};
-		A2A88456223F86557F79E17D /* PBXContainerItemProxy */ = {
+		1A029A6497CA89EC73318FB4 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = A4DDA62047ACA04B14562ABA /* Project object */;
+			containerPortal = A56878B380CA5BF772001BB8 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 0EEF54938AA3B1A9E5976A18;
+			remoteGlobalIDString = 75BFC4613C2ECCF57956DF21;
+			remoteInfo = Retro;
+		};
+		6CE634111561F242B26D9A48 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A56878B380CA5BF772001BB8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FE13933AF02528EE13E8EE62;
 			remoteInfo = RetroIcons;
 		};
-		D3BADE4018160CA4BB92E3B9 /* PBXContainerItemProxy */ = {
+		BF8F10808C669E6013713C73 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = A4DDA62047ACA04B14562ABA /* Project object */;
+			containerPortal = A56878B380CA5BF772001BB8 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 24F371DA85214470A6EE838D;
-			remoteInfo = Retro;
+			remoteGlobalIDString = B52A71E8FF0F0BF6A7C7CB74;
+			remoteInfo = RetroSlide;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		3CD69FEB8567D6043FA84446 /* Embed the widget */ = {
+		3A6C955C60D747DD98E410D5 /* Embed the widget */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				956415B87EF31A682CA71125 /* RetroIcons.appex in Embed the widget */,
+				49897AA2C15D810749D8E315 /* RetroIcons.appex in Embed the widget */,
+				5E40F0D409CE7975532F94EF /* RetroButton.appex in Embed the widget */,
 			);
 			name = "Embed the widget";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		CBC21CFDDA0BB13731764419 /* Embed the lock screen */ = {
+		F3A013F3725B853B59877EE2 /* Embed the lock screen */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
 			dstSubfolderSpec = 16;
 			files = (
-				1970BA27D2717B89780BC761 /* RetroSlide.appex in Embed the lock screen */,
+				E4196A34E56E1AF64523A551 /* RetroSlide.appex in Embed the lock screen */,
 			);
 			name = "Embed the lock screen";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -81,50 +92,59 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		18B800DFF4492AA6E90CBAE8 /* Setup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Setup.swift; path = ../app/Setup.swift; sourceTree = "<group>"; };
-		1C0A6DE1A96625A02B26E2F9 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = App.swift; path = ../app/App.swift; sourceTree = "<group>"; };
-		2498EFF3FDFE8201E0EA544A /* Extension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Extension.swift; path = ../slide/Extension.swift; sourceTree = "<group>"; };
-		2ABE69BE1C07679E07D01347 /* Layout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Layout.swift; path = ../widget/Layout.swift; sourceTree = "<group>"; };
-		4B83A9F8B2E2A35D181A0FE5 /* Screen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Screen.swift; path = ../slide/Screen.swift; sourceTree = "<group>"; };
-		629A53AD6FFF179EFEDB3806 /* Viewfinder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Viewfinder.swift; path = ../slide/Viewfinder.swift; sourceTree = "<group>"; };
-		678E102A5908FABA227C939B /* Retro.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Retro.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		7DCDD8EC8705F976BD588DC3 /* RetroIcons.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RetroIcons.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		8398BE2A894E0AE22676175B /* Home.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Home.swift; path = ../app/Home.swift; sourceTree = "<group>"; };
-		8E1EC66F7BBAB0B93BC369D2 /* web */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = web; path = parts/web; sourceTree = "<group>"; };
-		9A27A2AF7BA32F8567565917 /* Taps.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Taps.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		9ED4858F7F9AFE154A534DA7 /* setup */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = setup; path = parts/setup; sourceTree = "<group>"; };
-		9F3884C66ED6FC9308EB9A10 /* Intent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Intent.swift; path = ../slide/Intent.swift; sourceTree = "<group>"; };
-		B96CA5A2593EECC9BB18C365 /* Icons.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Icons.swift; path = ../widget/Icons.swift; sourceTree = "<group>"; };
-		C0B7102BF5ECB98C61196DD1 /* icons */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = icons; path = parts/icons; sourceTree = "<group>"; };
-		C2CB750FFEB3292B423C9C6F /* RetroSlide.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = RetroSlide.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		D10D91A109FE3FA8F9AD28D3 /* art */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = art; path = parts/art; sourceTree = "<group>"; };
-		E975A68035A8F08B69F88B67 /* Taps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Taps.swift; sourceTree = "<group>"; };
-		F3B96817C7398C7FC35CA40B /* layout.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; name = layout.json; path = parts/layout.json; sourceTree = "<group>"; };
+		0239F2FCAF990A710A04F6A6 /* layout.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; name = layout.json; path = parts/layout.json; sourceTree = "<group>"; };
+		02EE95B2668C1D12D626ABAF /* Taps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Taps.swift; sourceTree = "<group>"; };
+		0ADBAD87BED95F5E0F4F7AEE /* Home.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Home.swift; path = ../app/Home.swift; sourceTree = "<group>"; };
+		1FF190E71A5DDD062C4D00F2 /* Layout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Layout.swift; path = ../widget/Layout.swift; sourceTree = "<group>"; };
+		304EF57168F6395748C0F5A4 /* RetroSlide.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = RetroSlide.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5753EE48EF895094B49CBBDA /* Retro.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Retro.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5997ACDC7A52398B256DC3B0 /* Button.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Button.swift; path = ../button/Button.swift; sourceTree = "<group>"; };
+		5C8E8A08ED8C2508E6D5C03B /* icons */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = icons; path = parts/icons; sourceTree = "<group>"; };
+		7EF8CE7C17789AC4CF6DEC79 /* Viewfinder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Viewfinder.swift; path = ../slide/Viewfinder.swift; sourceTree = "<group>"; };
+		876EA02C2A0E097CDE3135E8 /* Icons.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Icons.swift; path = ../widget/Icons.swift; sourceTree = "<group>"; };
+		9BEE83CEE6426D8671968D4C /* setup */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = setup; path = parts/setup; sourceTree = "<group>"; };
+		A65F669FB0A8689E68395190 /* Extension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Extension.swift; path = ../slide/Extension.swift; sourceTree = "<group>"; };
+		B0E8FCB9F31B427CAF3EE640 /* art */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = art; path = parts/art; sourceTree = "<group>"; };
+		B8E873B794B9EC0EC026E8E5 /* RetroIcons.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RetroIcons.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C247F1F75D1723E430868B33 /* Taps.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Taps.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2D9915A36E0EF31963E8D23 /* RetroButton.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RetroButton.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D99B4133878B4C0490F7F80A /* Setup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Setup.swift; path = ../app/Setup.swift; sourceTree = "<group>"; };
+		DFD6A2155814216EA9F5E628 /* web */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = web; path = parts/web; sourceTree = "<group>"; };
+		E8776146291C93A845642892 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = App.swift; path = ../app/App.swift; sourceTree = "<group>"; };
+		EA2425382DA2CBF8801526A0 /* Intent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Intent.swift; path = ../slide/Intent.swift; sourceTree = "<group>"; };
+		FA28A9279444BE46B534ABE4 /* Screen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Screen.swift; path = ../slide/Screen.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		05ACDC1749C817FB711DF36E /* Frameworks */ = {
+		5B64FD6BCC001F7F5C4C8D89 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		0D7878C6F5C659E8F0644322 /* Frameworks */ = {
+		8465694BE589FE9333F8FABE /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		25F7B1B5F8C683CF4FC25E6A /* Frameworks */ = {
+		AAAD8EA7784CE8BB1A3CD6EF /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		901A3094D3F2448CA93E432C /* Frameworks */ = {
+		DA83BB3413515D60C8751963 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7C5AC678FC6177D85D71800 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -134,113 +154,99 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0B80EF3B78B714E94B0F4CE8 = {
-			isa = PBXGroup;
-			children = (
-				1D2291349811FF2276073C47 /* Products */,
-				E19A22C29B6104C6B7F75E6C /* Frameworks */,
-				2ABE69BE1C07679E07D01347 /* Layout.swift */,
-				9F3884C66ED6FC9308EB9A10 /* Intent.swift */,
-				4B83A9F8B2E2A35D181A0FE5 /* Screen.swift */,
-				B96CA5A2593EECC9BB18C365 /* Icons.swift */,
-				2498EFF3FDFE8201E0EA544A /* Extension.swift */,
-				629A53AD6FFF179EFEDB3806 /* Viewfinder.swift */,
-				D10D91A109FE3FA8F9AD28D3 /* art */,
-				C0B7102BF5ECB98C61196DD1 /* icons */,
-				F3B96817C7398C7FC35CA40B /* layout.json */,
-				1C0A6DE1A96625A02B26E2F9 /* App.swift */,
-				18B800DFF4492AA6E90CBAE8 /* Setup.swift */,
-				8398BE2A894E0AE22676175B /* Home.swift */,
-				E975A68035A8F08B69F88B67 /* Taps.swift */,
-				8E1EC66F7BBAB0B93BC369D2 /* web */,
-				9ED4858F7F9AFE154A534DA7 /* setup */,
-			);
-			sourceTree = "<group>";
-		};
-		1D2291349811FF2276073C47 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				678E102A5908FABA227C939B /* Retro.app */,
-				9A27A2AF7BA32F8567565917 /* Taps.xctest */,
-				7DCDD8EC8705F976BD588DC3 /* RetroIcons.appex */,
-				C2CB750FFEB3292B423C9C6F /* RetroSlide.appex */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		E19A22C29B6104C6B7F75E6C /* Frameworks */ = {
+		35583F3EC09B6D6331F39C0F /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		62556C9AE6D922ECCEF3AAA5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5753EE48EF895094B49CBBDA /* Retro.app */,
+				C247F1F75D1723E430868B33 /* Taps.xctest */,
+				B8E873B794B9EC0EC026E8E5 /* RetroIcons.appex */,
+				C2D9915A36E0EF31963E8D23 /* RetroButton.appex */,
+				304EF57168F6395748C0F5A4 /* RetroSlide.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		CF6E756EC6CD3B35325DBEA1 = {
+			isa = PBXGroup;
+			children = (
+				62556C9AE6D922ECCEF3AAA5 /* Products */,
+				35583F3EC09B6D6331F39C0F /* Frameworks */,
+				1FF190E71A5DDD062C4D00F2 /* Layout.swift */,
+				EA2425382DA2CBF8801526A0 /* Intent.swift */,
+				FA28A9279444BE46B534ABE4 /* Screen.swift */,
+				876EA02C2A0E097CDE3135E8 /* Icons.swift */,
+				5997ACDC7A52398B256DC3B0 /* Button.swift */,
+				A65F669FB0A8689E68395190 /* Extension.swift */,
+				7EF8CE7C17789AC4CF6DEC79 /* Viewfinder.swift */,
+				B0E8FCB9F31B427CAF3EE640 /* art */,
+				5C8E8A08ED8C2508E6D5C03B /* icons */,
+				0239F2FCAF990A710A04F6A6 /* layout.json */,
+				E8776146291C93A845642892 /* App.swift */,
+				D99B4133878B4C0490F7F80A /* Setup.swift */,
+				0ADBAD87BED95F5E0F4F7AEE /* Home.swift */,
+				02EE95B2668C1D12D626ABAF /* Taps.swift */,
+				DFD6A2155814216EA9F5E628 /* web */,
+				9BEE83CEE6426D8671968D4C /* setup */,
+			);
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		0EEF54938AA3B1A9E5976A18 /* RetroIcons */ = {
+		05D6EA7B30E336DC7AAED248 /* Taps */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E7F0595FA6C9018B7DBCC4A8 /* Build configuration list for PBXNativeTarget "RetroIcons" */;
+			buildConfigurationList = 3679AB94B71026A58D4BBAC1 /* Build configuration list for PBXNativeTarget "Taps" */;
 			buildPhases = (
-				4B1A3577F3E372EC36AD2CD9 /* Sources */,
-				05ACDC1749C817FB711DF36E /* Frameworks */,
-				445BAC0470D5E048FFC64C5F /* Resources */,
+				8BB55644EA2FEF7ECA242148 /* Sources */,
+				8465694BE589FE9333F8FABE /* Frameworks */,
+				18A7FC5EA550502AD933A226 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-			);
-			name = RetroIcons;
-			productName = RetroIcons;
-			productReference = 7DCDD8EC8705F976BD588DC3 /* RetroIcons.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-		24F371DA85214470A6EE838D /* Retro */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 2EE8C96693F607053C94D5FC /* Build configuration list for PBXNativeTarget "Retro" */;
-			buildPhases = (
-				DC5631768BA796D2782F0174 /* Sources */,
-				901A3094D3F2448CA93E432C /* Frameworks */,
-				48143BA752C4F4996F6EA466 /* Resources */,
-				3CD69FEB8567D6043FA84446 /* Embed the widget */,
-				CBC21CFDDA0BB13731764419 /* Embed the lock screen */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				D6EB97260A6D4296A6713D08 /* PBXTargetDependency */,
-				1DBA28EFA64F262D54ADE793 /* PBXTargetDependency */,
-			);
-			name = Retro;
-			productName = Retro;
-			productReference = 678E102A5908FABA227C939B /* Retro.app */;
-			productType = "com.apple.product-type.application";
-		};
-		561811F25588628CB4164288 /* Taps */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = FF95F0ECD1181A5F82F5054A /* Build configuration list for PBXNativeTarget "Taps" */;
-			buildPhases = (
-				07F31CD33DB326AE962FD4B3 /* Sources */,
-				25F7B1B5F8C683CF4FC25E6A /* Frameworks */,
-				7D7E6B32E56FD461A3280A78 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				39209556F0022B2FDEB812C5 /* PBXTargetDependency */,
+				7950B18F2BE118E36DBFE811 /* PBXTargetDependency */,
 			);
 			name = Taps;
 			productName = Taps;
-			productReference = 9A27A2AF7BA32F8567565917 /* Taps.xctest */;
+			productReference = C247F1F75D1723E430868B33 /* Taps.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
-		E8217C45D753328A4BE78DA4 /* RetroSlide */ = {
+		75BFC4613C2ECCF57956DF21 /* Retro */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 940A83C6FBA3B19802891EC3 /* Build configuration list for PBXNativeTarget "RetroSlide" */;
+			buildConfigurationList = 84CF83A012A82E5DEE38D0EF /* Build configuration list for PBXNativeTarget "Retro" */;
 			buildPhases = (
-				A23BD89663D5F370DF6E3365 /* Sources */,
-				0D7878C6F5C659E8F0644322 /* Frameworks */,
-				5EB1BB4466368DDE35AF4434 /* Resources */,
+				A871A7AE4FA7F3BFE86975BF /* Sources */,
+				AAAD8EA7784CE8BB1A3CD6EF /* Frameworks */,
+				614C3B3034BB1EF61B1FD5CD /* Resources */,
+				3A6C955C60D747DD98E410D5 /* Embed the widget */,
+				F3A013F3725B853B59877EE2 /* Embed the lock screen */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				329A7917CEEF04F5AD7FDE78 /* PBXTargetDependency */,
+				B889F68A7F199CFCE232B103 /* PBXTargetDependency */,
+				3E900DFAEED4E48AABCE3315 /* PBXTargetDependency */,
+			);
+			name = Retro;
+			productName = Retro;
+			productReference = 5753EE48EF895094B49CBBDA /* Retro.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B52A71E8FF0F0BF6A7C7CB74 /* RetroSlide */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00C2DCD4FC80BE3EB275589C /* Build configuration list for PBXNativeTarget "RetroSlide" */;
+			buildPhases = (
+				BFDDAB0D809F58CDAA8048BA /* Sources */,
+				F7C5AC678FC6177D85D71800 /* Frameworks */,
+				DAC7DEB0230082ADDD298D40 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -248,19 +254,53 @@
 			);
 			name = RetroSlide;
 			productName = RetroSlide;
-			productReference = C2CB750FFEB3292B423C9C6F /* RetroSlide.appex */;
+			productReference = 304EF57168F6395748C0F5A4 /* RetroSlide.appex */;
 			productType = "com.apple.product-type.extensionkit-extension";
+		};
+		BC19E63FDC707E4988C93930 /* RetroButton */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0CFB32279A595D05D434A6DD /* Build configuration list for PBXNativeTarget "RetroButton" */;
+			buildPhases = (
+				D0A937483FEC65BBC18E7D45 /* Sources */,
+				DA83BB3413515D60C8751963 /* Frameworks */,
+				34A093AC651ED1D33B2982DF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RetroButton;
+			productName = RetroButton;
+			productReference = C2D9915A36E0EF31963E8D23 /* RetroButton.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		FE13933AF02528EE13E8EE62 /* RetroIcons */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F00E7BCCD04D69193D26256 /* Build configuration list for PBXNativeTarget "RetroIcons" */;
+			buildPhases = (
+				00C3F343470399CF7D6ACD5F /* Sources */,
+				5B64FD6BCC001F7F5C4C8D89 /* Frameworks */,
+				649A6EBC7C28715153972DC8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RetroIcons;
+			productName = RetroIcons;
+			productReference = B8E873B794B9EC0EC026E8E5 /* RetroIcons.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		A4DDA62047ACA04B14562ABA /* Project object */ = {
+		A56878B380CA5BF772001BB8 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = B5D094FA3A6D79E2B0D3CA49 /* Build configuration list for PBXProject "Taps" */;
+			buildConfigurationList = F0F9AE3FBA047C158858A30B /* Build configuration list for PBXProject "Taps" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -268,126 +308,204 @@
 				en,
 				Base,
 			);
-			mainGroup = 0B80EF3B78B714E94B0F4CE8;
+			mainGroup = CF6E756EC6CD3B35325DBEA1;
 			minimizedProjectReferenceProxies = 0;
 			preferredProjectObjectVersion = 100;
-			productRefGroup = 1D2291349811FF2276073C47 /* Products */;
+			productRefGroup = 62556C9AE6D922ECCEF3AAA5 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				24F371DA85214470A6EE838D /* Retro */,
-				561811F25588628CB4164288 /* Taps */,
-				0EEF54938AA3B1A9E5976A18 /* RetroIcons */,
-				E8217C45D753328A4BE78DA4 /* RetroSlide */,
+				75BFC4613C2ECCF57956DF21 /* Retro */,
+				05D6EA7B30E336DC7AAED248 /* Taps */,
+				FE13933AF02528EE13E8EE62 /* RetroIcons */,
+				BC19E63FDC707E4988C93930 /* RetroButton */,
+				B52A71E8FF0F0BF6A7C7CB74 /* RetroSlide */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		445BAC0470D5E048FFC64C5F /* Resources */ = {
+		18A7FC5EA550502AD933A226 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				178292CD4FD506D33D524C20 /* icons in Resources */,
-				206A15F627580568E4DC3857 /* layout.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		48143BA752C4F4996F6EA466 /* Resources */ = {
+		34A093AC651ED1D33B2982DF /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9632E9C593BB8AE86A056E36 /* web in Resources */,
-				C810D97E235ACE510DF443FB /* setup in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		5EB1BB4466368DDE35AF4434 /* Resources */ = {
+		614C3B3034BB1EF61B1FD5CD /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				209E3FEE985F41ED0FA69056 /* art in Resources */,
+				EF6F3BDD3C5C7D20FF63408F /* web in Resources */,
+				34AC148F28269B974016F885 /* setup in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7D7E6B32E56FD461A3280A78 /* Resources */ = {
+		649A6EBC7C28715153972DC8 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83D40CAFA005B1D2D6874371 /* icons in Resources */,
+				76BD5BD751AB002AABE6F722 /* layout.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DAC7DEB0230082ADDD298D40 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC70C3B151EE70D1A07700F8 /* art in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		07F31CD33DB326AE962FD4B3 /* Sources */ = {
+		00C3F343470399CF7D6ACD5F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8ED5E4C79D6B0ED66E75F78C /* Taps.swift in Sources */,
-				861C979A740BBB6A6859A8E2 /* Layout.swift in Sources */,
+				4D4EB23B9F980C3E15D14C86 /* Icons.swift in Sources */,
+				0035595E4549D85AE7784059 /* Layout.swift in Sources */,
+				215B6D4BEDA9347188461ADF /* Intent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4B1A3577F3E372EC36AD2CD9 /* Sources */ = {
+		8BB55644EA2FEF7ECA242148 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7420C8459DEE30ABF3601F38 /* Icons.swift in Sources */,
-				082AD77B8B35177C1D72C220 /* Layout.swift in Sources */,
-				5F5000B68CEE6DDEE9923500 /* Intent.swift in Sources */,
+				782D1AAE8EC63C866F1F3320 /* Taps.swift in Sources */,
+				3A7F642AB1811E570CF3A8CB /* Layout.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A23BD89663D5F370DF6E3365 /* Sources */ = {
+		A871A7AE4FA7F3BFE86975BF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DAD865E072FF8EDE52BA3A8A /* Extension.swift in Sources */,
-				FB7A66A139835A40DB62ADAE /* Viewfinder.swift in Sources */,
-				967D1D222E632DA68820ADA3 /* Intent.swift in Sources */,
-				21D1A130F57D52454288FD9B /* Screen.swift in Sources */,
+				58F9179361C6637D8B443625 /* App.swift in Sources */,
+				88A6E2230C3DB503E245D566 /* Setup.swift in Sources */,
+				06AC90D0BA6516A07E7F5257 /* Home.swift in Sources */,
+				4EBF583D3CA3ABA2811CB19C /* Layout.swift in Sources */,
+				C6E377ADCA867C5F40A7ADBD /* Intent.swift in Sources */,
+				6AD3D60C804E1D8CBAFFE8B0 /* Screen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		DC5631768BA796D2782F0174 /* Sources */ = {
+		BFDDAB0D809F58CDAA8048BA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9B20CD43C00C49E998464062 /* App.swift in Sources */,
-				66F8A8C0590A7877722F390F /* Setup.swift in Sources */,
-				860A5780DAC2A7DB77C74F78 /* Home.swift in Sources */,
-				F5EC5F10A6060B5B11161A1F /* Layout.swift in Sources */,
-				1329B9B40E4A816DAD99F5DD /* Intent.swift in Sources */,
-				3B3BE64A793C745F088B8DD4 /* Screen.swift in Sources */,
+				C8FC178C6DE5E46E90C6D760 /* Extension.swift in Sources */,
+				78992E0A93B374A966A0E2AD /* Viewfinder.swift in Sources */,
+				75E0E7C2EF96DB453BD795B8 /* Intent.swift in Sources */,
+				E3B5911C023D6E96B297977D /* Screen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D0A937483FEC65BBC18E7D45 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				81537798CD575EF1CBDD6BE3 /* Button.swift in Sources */,
+				AA71A5A74EF8F94ABED783B4 /* Intent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		1DBA28EFA64F262D54ADE793 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = RetroSlide;
-			target = E8217C45D753328A4BE78DA4 /* RetroSlide */;
-			targetProxy = 79B4B0109D83D0A702D9D809 /* PBXContainerItemProxy */;
-		};
-		39209556F0022B2FDEB812C5 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = Retro;
-			target = 24F371DA85214470A6EE838D /* Retro */;
-			targetProxy = D3BADE4018160CA4BB92E3B9 /* PBXContainerItemProxy */;
-		};
-		D6EB97260A6D4296A6713D08 /* PBXTargetDependency */ = {
+		329A7917CEEF04F5AD7FDE78 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = RetroIcons;
-			target = 0EEF54938AA3B1A9E5976A18 /* RetroIcons */;
-			targetProxy = A2A88456223F86557F79E17D /* PBXContainerItemProxy */;
+			target = FE13933AF02528EE13E8EE62 /* RetroIcons */;
+			targetProxy = 6CE634111561F242B26D9A48 /* PBXContainerItemProxy */;
+		};
+		3E900DFAEED4E48AABCE3315 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = RetroSlide;
+			target = B52A71E8FF0F0BF6A7C7CB74 /* RetroSlide */;
+			targetProxy = BF8F10808C669E6013713C73 /* PBXContainerItemProxy */;
+		};
+		7950B18F2BE118E36DBFE811 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Retro;
+			target = 75BFC4613C2ECCF57956DF21 /* Retro */;
+			targetProxy = 1A029A6497CA89EC73318FB4 /* PBXContainerItemProxy */;
+		};
+		B889F68A7F199CFCE232B103 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = RetroButton;
+			target = BC19E63FDC707E4988C93930 /* RetroButton */;
+			targetProxy = 116A3898845720E14A42CA13 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		28DFEA87506BBDACC5395788 /* Release */ = {
+		026207E9E2EE52494F40BE5E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6.icons;
+				PRODUCT_NAME = RetroIcons;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		030FEE1B633AB8D602544584 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../slide/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6.slide;
+				PRODUCT_NAME = RetroSlide;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		108377ABA483D0B2633895C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = parts/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6;
+				PRODUCT_NAME = Retro;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		1B8736B5679A69E0B825A19D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -441,7 +559,7 @@
 			};
 			name = Release;
 		};
-		2CB2A469C70C7DA65CAABD33 /* Debug */ = {
+		37C1403AD4E997D097326641 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -502,7 +620,7 @@
 			};
 			name = Debug;
 		};
-		6134E11F70993E8C713B9A6F /* Debug */ = {
+		5DF9112730460E0DF2D8E619 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
@@ -518,7 +636,7 @@
 			};
 			name = Debug;
 		};
-		7284B699DD6CEB278F575D66 /* Release */ = {
+		632DFAF80DECE897D743F85E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
@@ -535,7 +653,44 @@
 			};
 			name = Release;
 		};
-		8E1C1C71F1AC15E9C30568EA /* Debug */ = {
+		7D6FC464B21DF2E80D65AFC2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../button/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6.button;
+				PRODUCT_NAME = RetroButton;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B4F48D2947DF4225D2EE0F28 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../button/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6.button;
+				PRODUCT_NAME = RetroButton;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BA5C93828E4056CDC04972CD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -553,25 +708,7 @@
 			};
 			name = Debug;
 		};
-		9E89B0CD1C455658CCBE7E7D /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGNING_ALLOWED = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = ../widget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
-				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6.icons;
-				PRODUCT_NAME = RetroIcons;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		B45C083B92F992252C89AB30 /* Release */ = {
+		D56A85D844FD95C02A24CB33 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
@@ -589,24 +726,7 @@
 			};
 			name = Release;
 		};
-		D973A759541EC6CB18FBC6B3 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGNING_ALLOWED = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = parts/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6;
-				PRODUCT_NAME = Retro;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		ED2D092D0505A57DC3B4014C /* Release */ = {
+		D96D1D8E0C3B24AB62DF0E08 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
@@ -621,78 +741,67 @@
 				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				VALIDATE_PRODUCT = YES;
 			};
-			name = Release;
-		};
-		F00455E4F669CADED69DD325 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGNING_ALLOWED = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = ../slide/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6.slide;
-				PRODUCT_NAME = RetroSlide;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
+			name = Debug;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		2EE8C96693F607053C94D5FC /* Build configuration list for PBXNativeTarget "Retro" */ = {
+		00C2DCD4FC80BE3EB275589C /* Build configuration list for PBXNativeTarget "RetroSlide" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B45C083B92F992252C89AB30 /* Release */,
-				D973A759541EC6CB18FBC6B3 /* Debug */,
+				030FEE1B633AB8D602544584 /* Release */,
+				BA5C93828E4056CDC04972CD /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		940A83C6FBA3B19802891EC3 /* Build configuration list for PBXNativeTarget "RetroSlide" */ = {
+		0CFB32279A595D05D434A6DD /* Build configuration list for PBXNativeTarget "RetroButton" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				F00455E4F669CADED69DD325 /* Release */,
-				8E1C1C71F1AC15E9C30568EA /* Debug */,
+				B4F48D2947DF4225D2EE0F28 /* Release */,
+				7D6FC464B21DF2E80D65AFC2 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		B5D094FA3A6D79E2B0D3CA49 /* Build configuration list for PBXProject "Taps" */ = {
+		3679AB94B71026A58D4BBAC1 /* Build configuration list for PBXNativeTarget "Taps" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				2CB2A469C70C7DA65CAABD33 /* Debug */,
-				28DFEA87506BBDACC5395788 /* Release */,
+				632DFAF80DECE897D743F85E /* Release */,
+				5DF9112730460E0DF2D8E619 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E7F0595FA6C9018B7DBCC4A8 /* Build configuration list for PBXNativeTarget "RetroIcons" */ = {
+		3F00E7BCCD04D69193D26256 /* Build configuration list for PBXNativeTarget "RetroIcons" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				ED2D092D0505A57DC3B4014C /* Release */,
-				9E89B0CD1C455658CCBE7E7D /* Debug */,
+				026207E9E2EE52494F40BE5E /* Release */,
+				D96D1D8E0C3B24AB62DF0E08 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FF95F0ECD1181A5F82F5054A /* Build configuration list for PBXNativeTarget "Taps" */ = {
+		84CF83A012A82E5DEE38D0EF /* Build configuration list for PBXNativeTarget "Retro" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				7284B699DD6CEB278F575D66 /* Release */,
-				6134E11F70993E8C713B9A6F /* Debug */,
+				D56A85D844FD95C02A24CB33 /* Release */,
+				108377ABA483D0B2633895C9 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F0F9AE3FBA047C158858A30B /* Build configuration list for PBXProject "Taps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				37C1403AD4E997D097326641 /* Debug */,
+				1B8736B5679A69E0B825A19D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = A4DDA62047ACA04B14562ABA /* Project object */;
+	rootObject = A56878B380CA5BF772001BB8 /* Project object */;
 }

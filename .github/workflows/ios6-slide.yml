@@ -13,7 +13,7 @@ permissions:
 jobs:
   slide:
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -49,7 +49,11 @@ jobs:
         working-directory: retro-theme/touch-test
         run: |
           set +e; set -uo pipefail
+          # A machine that has just started is too busy for iOS to draw anyone's buttons: wait until it is quiet.
+          for i in $(seq 1 24); do echo "TEST load $(date +%T) $(sysctl -n vm.loadavg)"; [ ${{ matrix.test }} = testLocked ] || break; sysctl -n vm.loadavg | awk '{exit !($2 < 5)}' && break; sleep 15; done
+          [ ${{ matrix.test }} = testLocked ] && (while :; do for p in RetroIcons RetroButton RetroSlide; do pid=$(pgrep -x $p | head -1); [ -n "$pid" ] && { echo "== $p $pid $(date +%T) load $(sysctl -n vm.loadavg) $(ps -o time=,%cpu=,state= -p $pid)"; sample $pid 1 -mayDie -file /dev/stdout 2>/dev/null | sed -n '/^Call graph/,/Total number/p' | head -45; }; done; sleep 3; done > "$RUNNER_TEMP/sample.txt" 2>&1) &
           xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|^SEEN|^PHOTO|error:|crashed|Test Case|TEST (EXEC|SUCC|FAIL)' | cut -c1-3000; result=${PIPESTATUS[0]}
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../app/test/crash.py "$f"; done
-          [ ${{ matrix.test }} = testLocked ] && xcrun simctl spawn "$id" log show --last 9m --info --debug --style compact --predicate 'process == "RetroSlide" OR process == "RetroIcons" OR (process == "linkd" AND (eventMessage CONTAINS "retro" OR messageType >= 16)) OR (process == "chronod" AND (messageType >= 16 OR eventMessage CONTAINS "reload: ")) OR (process == "SpringBoard" AND (eventMessage CONTAINS "retro" OR eventMessage CONTAINS[c] "securecapture" OR eventMessage CONTAINS[c] "LockedCamera"))' 2>/dev/null | grep -v 'Filtering the log' | cut -c1-900 > "$RUNNER_TEMP/log.txt"; wc -l "$RUNNER_TEMP/log.txt" | sed 's/^/LOG lines /'; cut -c12- "$RUNNER_TEMP/log.txt" | sed -E 's/\[[0-9a-f]+:[0-9a-f]+\]//; s/0x[0-9a-f]+/0x/g; s/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g' | awk '{k=substr($0,14)} !seen[k]++' | sed 's/^/LOG /' | head -900
+          [ ${{ matrix.test }} = testLocked ] && xcrun simctl spawn "$id" log show --last 16m --info --debug --style compact --predicate 'process == "RetroSlide" OR process == "RetroIcons" OR process == "RetroButton" OR (process == "linkd" AND (eventMessage CONTAINS "retro" OR messageType >= 16)) OR (process == "chronod" AND (messageType >= 16 OR eventMessage CONTAINS "reload: ")) OR (process == "SpringBoard" AND (eventMessage CONTAINS "retro" OR eventMessage CONTAINS[c] "securecapture" OR eventMessage CONTAINS[c] "LockedCamera"))' 2>/dev/null | grep -v 'Filtering the log' | cut -c1-900 > "$RUNNER_TEMP/log.txt"; wc -l "$RUNNER_TEMP/log.txt" | sed 's/^/LOG lines /'; cut -c12- "$RUNNER_TEMP/log.txt" | sed -E 's/\[[0-9a-f]+:[0-9a-f]+\]//; s/0x[0-9a-f]+/0x/g; s/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g' | awk '{k=substr($0,14)} !seen[k]++' | sed 's/^/LOG /' | head -900
+          [ -s "$RUNNER_TEMP/sample.txt" ] && grep '^==' "$RUNNER_TEMP/sample.txt" | sed 's/^/SAMPLE /' | head -120; cut -c1-170 "$RUNNER_TEMP/sample.txt" 2>/dev/null | sed 's/^/STACK /' | head -700
           exit $result

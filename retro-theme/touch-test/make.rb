@@ -12,8 +12,12 @@ app.add_dependency(icons)
 inside = app.new_copy_files_build_phase('Embed the widget')
 inside.symbol_dst_subfolder_spec = :plug_ins
 inside.add_file_reference(icons.product_reference, true)
+light = project.new_target(:app_extension, 'RetroButton', :ios, '18.0', nil, :swift) # only the button for the Lock Screen
+app.add_dependency(light)
+inside.add_file_reference(light.product_reference, true)
 intent, screen = %w[Intent Screen].map { |f| project.main_group.new_file("../slide/#{f}.swift") }
 icons.add_file_references([project.main_group.new_file('../widget/Icons.swift'), shared, intent])
+light.add_file_references([project.main_group.new_file('../button/Button.swift'), intent])
 # The lock screen on the locked iPhone. It is the newer kind of extension, which has a folder of its own in the app.
 slide = project.new_target(:app_extension, 'RetroSlide', :ios, '18.0', nil, :swift)
 slide.product_type = 'com.apple.product-type.extensionkit-extension'
@@ -39,7 +43,7 @@ taps.add_file_references([project.main_group.new_file('Taps.swift'), shared])
   file.last_known_file_type = 'folder'
   app.resources_build_phase.add_file_reference(file)
 end
-[app, taps, icons, slide].each { |t| t.frameworks_build_phase.clear } # Swift links what it imports; the gem's own entry names an old SDK
+[app, taps, icons, slide, light].each { |t| t.frameworks_build_phase.clear } # Swift links what it imports; the gem's own entry names an old SDK
 project.frameworks_group.clear
 both = { 'SWIFT_VERSION' => '5.0', 'CODE_SIGNING_ALLOWED' => 'NO', 'TARGETED_DEVICE_FAMILY' => '1' }
 app.build_configurations.each do |c|
@@ -54,6 +58,9 @@ icons.build_configurations.each do |c|
 end
 slide.build_configurations.each do |c|
   c.build_settings.merge!(both, 'INFOPLIST_FILE' => '../slide/Info.plist', 'GENERATE_INFOPLIST_FILE' => 'NO', 'PRODUCT_BUNDLE_IDENTIFIER' => 'retro.theme.ios6.slide', 'PRODUCT_NAME' => 'RetroSlide', 'SKIP_INSTALL' => 'YES', 'APPLICATION_EXTENSION_API_ONLY' => 'YES')
+end
+light.build_configurations.each do |c|
+  c.build_settings.merge!(both, 'INFOPLIST_FILE' => '../button/Info.plist', 'GENERATE_INFOPLIST_FILE' => 'NO', 'PRODUCT_BUNDLE_IDENTIFIER' => 'retro.theme.ios6.button', 'PRODUCT_NAME' => 'RetroButton', 'SKIP_INSTALL' => 'YES', 'APPLICATION_EXTENSION_API_ONLY' => 'YES')
 end
 project.save
 scheme = Xcodeproj::XCScheme.new

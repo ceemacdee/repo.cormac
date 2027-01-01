@@ -4,26 +4,9 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-#if TRIAL
-@main struct Widgets: WidgetBundle {
-    var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton(); PlainButton() }
-}
-
-// A Lock Screen button that does nothing, next to the real one, to see which of the two iOS loads.
-struct PlainIntent: AppIntent {
-    static let title: LocalizedStringResource = "Plain"
-    func perform() async throws -> some IntentResult { .result() }
-}
-struct PlainButton: ControlWidget {
-    var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "retro.plain") { ControlWidgetButton(action: PlainIntent()) { Label("Plain", systemImage: "star") } }.displayName("Plain")
-    }
-}
-#else
 @main struct Widgets: WidgetBundle {
     var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton() }
 }
-#endif
 
 struct Page1: Widget { var body: some WidgetConfiguration { page(1, "Page 1") } }
 struct Page2: Widget { var body: some WidgetConfiguration { page(2, "Page 2") } }

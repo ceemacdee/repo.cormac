@@ -299,12 +299,16 @@ final class Taps: XCTestCase {
             box.tap(); sleep(1); box.typeText(words); sleep(20); photo(step)
         }
         find("iOS 6", "7-search"); sleep(40); photo("7-search-60s")
-        go(["Slide to Unlock"], "8-chosen"); go(["Add Quick Action"], "9-plus"); find("iOS 6", "9-search"); go(["Plain"], "9-chosen"); go(["Done"], "9-done")
+        go(["Slide to Unlock"], "8-chosen"); go(["Add Quick Action"], "9-plus"); find("iOS 6", "9-search"); go(["Feather"], "9-chosen"); go(["Done"], "9-done")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); sleep(3)
-        XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("10-locked"); names("10-locked")
+        // Opening the app asks iOS to draw both again, with the machine quiet by now.
+        for round in 1...2 {
+            app.activate(); sleep(45)
+            XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("10-locked-\(round)"); names("10-locked-\(round)")
+        }
         func orb(_ kind: String) -> XCUIElement { home.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'orb' AND identifier CONTAINS[c] %@", kind)).firstMatch }
         func wake() { XCUIDevice.shared.perform(lock); sleep(2); if !orb("slide").exists || !orb("slide").isHittable { XCUIDevice.shared.perform(lock); sleep(2) } }
-        for (kind, name) in [("plain", "the plain one"), ("slide", "the arrow")] {
+        for (kind, name) in [("feather", "the light one"), ("slide", "the arrow")] {
             for hold in [0.6, 1.5] {
                 wake(); let it = orb(kind)
                 guard it.waitForExistence(timeout: 5) else { print("SEEN \(name): not there"); continue }

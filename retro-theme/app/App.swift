@@ -6,6 +6,7 @@ import LockedCameraCapture
 import MediaPlayer
 import SwiftUI
 import WebKit
+import WidgetKit
 
 @main
 struct RetroApp: App {
@@ -23,7 +24,8 @@ struct RetroApp: App {
         .onChange(of: phase) { now in
             switch now {
             case .background: Phone.shared.left()
-            case .active: Phone.shared.stay.start(); Home.shared.start(); Phone.shared.update(); Phone.shared.goOn(); SelfTest.back(Phone.shared)
+            case .active: ControlCenter.shared.reloadAllControls(); Phone.shared.stay.start(); // iOS waits a day before it draws a button again that once took too long
+                 Home.shared.start(); Phone.shared.update(); Phone.shared.goOn(); SelfTest.back(Phone.shared)
             default: break
             }
         }
@@ -134,7 +136,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         case "undo": tell(Home.shared.undo() ? "Undone" : "Nothing to undo")
         case "wallpaper", "lock": Wallpaper.save(part(what + ".png")) { tell($0 ? "Saved" : "Not allowed") }
         // The lock screen itself can't ask for this: iOS would want the iPhone unlocked first.
-        case "slide": AVCaptureDevice.requestAccess(for: .video) { ok in DispatchQueue.main.async { tell(ok ? "Ready" : "Camera is off in Settings") } }
+        case "slide": AVCaptureDevice.requestAccess(for: .video) { ok in DispatchQueue.main.async { ControlCenter.shared.reloadAllControls(); tell(ok ? "Ready" : "Camera is off in Settings") } }
         case "done":
             UserDefaults.standard.set(true, forKey: "isSetUp")
             load("index")
