@@ -4,9 +4,37 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+#if TRIAL
+@main struct Widgets: WidgetBundle {
+    var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton(); PlainButton(); ContextButton() }
+}
+
+// The Lock Screen button in two other ways, to see what iOS loads: one that only does nothing, and one written out like Apple's sample.
+struct PlainIntent: AppIntent {
+    static let title: LocalizedStringResource = "Plain"
+    func perform() async throws -> some IntentResult { .result() }
+}
+struct ContextIntent: CameraCaptureIntent {
+    struct Nothing: Codable, Sendable {}
+    typealias AppContext = Nothing
+    static let title: LocalizedStringResource = "Context"
+    func perform() async throws -> some IntentResult { .result() }
+}
+struct PlainButton: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "retro.plain") { ControlWidgetButton(action: PlainIntent()) { Label("Plain", systemImage: "star") } }.displayName("Plain")
+    }
+}
+struct ContextButton: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "retro.context") { ControlWidgetButton(action: ContextIntent()) { Label("Context", systemImage: "camera") } }.displayName("Context")
+    }
+}
+#else
 @main struct Widgets: WidgetBundle {
     var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton() }
 }
+#endif
 
 struct Page1: Widget { var body: some WidgetConfiguration { page(1, "Page 1") } }
 struct Page2: Widget { var body: some WidgetConfiguration { page(2, "Page 2") } }

@@ -264,7 +264,7 @@ final class Taps: XCTestCase {
         let there = app.state != .runningForeground && app.state != .notRunning
         print("TAP a whole slide: \(there ? "ok   " : "WRONG") (state \(app.state.rawValue))"); XCTAssert(there)
         app.activate(); sleep(3); photo("again"); XCTAssertNotEqual(app.state, .notRunning)
-        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4)
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4); photo("second")
         print("TAP locked again, and a second slide: \(app.state != .runningForeground ? "ok   " : "WRONG")"); XCTAssertNotEqual(app.state, .runningForeground)
     }
 
@@ -272,10 +272,15 @@ final class Taps: XCTestCase {
     func testLocked() {
         app.launch(); answer(); let on = row("Turn On Slide to Unlock")
         guard on.waitForExistence(timeout: 40) else { photo("1-nothing"); return XCTFail("no setup screen") }
-        on.tap(); sleep(3); answer(); sleep(2); photo("1-on")
+        on.tap(); for _ in 0..<6 { sleep(2); answer() }; photo("1-on")
         let lock = NSSelectorFromString("pressLockButton")
         XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("2-locked")
-        func names(_ step: String) { print("SEEN \(step): " + home.buttons.allElementsBoundByIndex.prefix(45).map { "\($0.label)|\($0.identifier)@\(Int($0.frame.midX)),\(Int($0.frame.midY))" }.joined(separator: "; ")) }
+        // Taken in one go: asking for the buttons one by one fails when one goes away in between.
+        func names(_ step: String) {
+            func all(_ it: XCUIElementSnapshot) -> [XCUIElementSnapshot] { [it] + it.children.flatMap(all) }
+            let buttons = (try? home.snapshot()).map(all)?.filter { $0.elementType == .button } ?? []
+            print("SEEN \(step): " + buttons.prefix(45).map { "\($0.label)|\($0.identifier)@\(Int($0.frame.midX)),\(Int($0.frame.midY))" }.joined(separator: "; "))
+        }
         names("locked")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2); sleep(3); photo("3-held"); names("held")
         func go(_ words: [String], _ step: String) {
@@ -293,14 +298,13 @@ final class Taps: XCTestCase {
             guard let box = gallery.map({ $0.searchFields.firstMatch }).first(where: { $0.waitForExistence(timeout: 5) }) else { return print("SEEN \(step): nowhere to search") }
             box.tap(); sleep(1); box.typeText(words); sleep(20); photo(step)
         }
-        find("iOS 6", "7-search"); go(["Slide to Unlock"], "8-chosen")
-        // One of Apple's own next to it, to know whether the simulator answers to holding these at all.
-        go(["Add Quick Action"], "9-plus"); find("Dark Mode", "9-search"); go(["Dark Mode"], "9-chosen"); go(["Done"], "9-done")
+        find("iOS 6", "7-search"); sleep(40); photo("7-search-60s")
+        go(["Slide to Unlock"], "8-chosen"); go(["Add Quick Action"], "9-plus"); find("iOS 6", "9-search"); go(["Plain"], "9-chosen"); go(["Done"], "9-done")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); sleep(3)
         XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("10-locked"); names("10-locked")
         func orb(_ kind: String) -> XCUIElement { home.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'orb' AND identifier CONTAINS[c] %@", kind)).firstMatch }
         func wake() { XCUIDevice.shared.perform(lock); sleep(2); if !orb("slide").exists || !orb("slide").isHittable { XCUIDevice.shared.perform(lock); sleep(2) } }
-        for (kind, name) in [("appearance", "Apple's"), ("slide", "the arrow")] {
+        for (kind, name) in [("plain", "the plain one"), ("slide", "the arrow")] {
             for hold in [0.6, 1.5] {
                 wake(); let it = orb(kind)
                 guard it.waitForExistence(timeout: 5) else { print("SEEN \(name): not there"); continue }
