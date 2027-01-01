@@ -12,7 +12,7 @@
 <key>CFBundleVersion</key><string>7</string>
 <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
 <key>DTPlatformName</key><string>iphoneos</string>
-<key>MinimumOSVersion</key><string>16.0</string>
+<key>MinimumOSVersion</key><string>18.0</string>
 <key>UIDeviceFamily</key><array><integer>1</integer></array>
 <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
 <key>LSRequiresIPhoneOS</key><true/>
@@ -26,5 +26,5 @@
 <key>NSFaceIDUsageDescription</key><string>Slide to unlock uses Face ID.</string>
 <key>NSAppleMusicUsageDescription</key><string>Shows and controls the song that is playing.</string>
 <key>NSPhotoLibraryAddUsageDescription</key><string>Saves the wallpaper to Photos.</string>
-<key>NSCameraUsageDescription</key><string>Turns the torch on and off.</string>
+<key>NSCameraUsageDescription</key><string>iOS only shows slide to unlock on a locked iPhone while the camera is on. No picture is taken.</string>
 </dict></plist>

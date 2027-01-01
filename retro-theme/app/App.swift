@@ -2,9 +2,9 @@
 import AVFoundation
 import AVKit
 import LocalAuthentication
+import LockedCameraCapture
 import MediaPlayer
 import SwiftUI
-import UserNotifications
 import WebKit
 
 @main
@@ -18,11 +18,12 @@ struct RetroApp: App {
                 .statusBarHidden()
                 .persistentSystemOverlays(.hidden)
                 .onOpenURL { Phone.shared.opened($0) }
+                .onContinueUserActivity(NSUserActivityTypeLockedCameraCapture) { _ in Phone.shared.slid() }
         }
         .onChange(of: phase) { now in
             switch now {
             case .background: Phone.shared.left()
-            case .active: Phone.shared.stay.start(); Home.shared.start(); Phone.shared.update(); SelfTest.back(Phone.shared)
+            case .active: Phone.shared.stay.start(); Home.shared.start(); Phone.shared.update(); Phone.shared.goOn(); SelfTest.back(Phone.shared)
             default: break
             }
         }
@@ -51,6 +52,7 @@ final class Box: UIView {
         phone.web.frame = bounds
         phone.web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(phone.web)
+        SelfTest.slide(in: self)
     }
 }
 
@@ -66,6 +68,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     private let music = MPMusicPlayerController.systemMusicPlayer
     private var volumeWatch: NSKeyValueObservation?
     private var ready = false
+    private var passing = false
     private var wanted = "lock"
     private var asking: LAContext?
     private var undo: String?
@@ -130,7 +133,8 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             tell(Home.shared.fromClaude(UIPasteboard.general.string))
         case "undo": tell(Home.shared.undo() ? "Undone" : "Nothing to undo")
         case "wallpaper", "lock": Wallpaper.save(part(what + ".png")) { tell($0 ? "Saved" : "Not allowed") }
-        case "nudge": stay.askToNudge { tell($0 ? "On" : "Off") }
+        // The lock screen itself can't ask for this: iOS would want the iPhone unlocked first.
+        case "slide": AVCaptureDevice.requestAccess(for: .video) { ok in DispatchQueue.main.async { tell(ok ? "Ready" : "Camera is off in Settings") } }
         case "done":
             UserDefaults.standard.set(true, forKey: "isSetUp")
             load("index")
@@ -195,6 +199,22 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         show(url.host == "control" ? "control" : "lock")
     }
 
+    /// Opened by the slider on the locked iPhone (slide/Extension.swift). That was the unlocking, so straight on to the Home Screen.
+    func slid() {
+        passing = true
+        web.isHidden = true
+        if UIApplication.shared.applicationState == .active { goOn() }
+    }
+
+    func goOn() {
+        guard passing else { return }
+        passing = false
+        SelfTest.note("slid")
+        for wait in [0.1, 1] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { if UIApplication.shared.applicationState == .active { self.goHome() } }
+        }
+    }
+
     /// The app has gone to the background. It is locked again the next time it opens.
     func left() {
         wanted = "lock"
@@ -238,7 +258,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         }
     }
 
-    private func goHome() {
+    func goHome() {
         UIControl().sendAction(#selector(URLSessionTask.suspend), to: UIApplication.shared, for: nil)
     }
 
@@ -315,8 +335,6 @@ final class StayOpen: NSObject {
     private var player: AVAudioPlayer? // only touched on `sound`
     /// iOS can take seconds to answer about sound. Asked from the main thread, the whole screen would wait with it.
     private let sound = DispatchQueue(label: "retro.sound", qos: .userInitiated)
-    private var locked = false
-    private var stateToken: Int32 = -1
 
     override init() {
         super.init()
@@ -325,9 +343,6 @@ final class StayOpen: NSObject {
             center.addObserver(self, selector: #selector(start), name: name, object: nil)
         }
         center.addObserver(self, selector: #selector(soundRestarted), name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
-        center.addObserver(self, selector: #selector(phoneLocked), name: UIApplication.protectedDataWillBecomeUnavailableNotification, object: nil)
-        center.addObserver(self, selector: #selector(phoneUnlocked), name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
-        watchLock()
     }
 
     @objc func start() {
@@ -359,62 +374,24 @@ final class StayOpen: NSObject {
         file.append(Data(count: Int(bytes)))
         return file
     }()
-
-    // MARK: after the real unlock
-
-    /// No app may open itself. But it may send a notification, and in iOS 27 a Shortcuts automation can answer one by
-    /// opening the app. Without the automation, tapping the notification does the same.
-    func askToNudge(_ done: @escaping (Bool) -> Void) {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { ok, _ in DispatchQueue.main.async { done(ok) } }
-    }
-
-    @objc private func phoneLocked() { locked = true }
-
-    @objc private func phoneUnlocked() {
-        guard locked else { return }
-        locked = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-            SelfTest.note("unlocked, in front: \(UIApplication.shared.applicationState == .active)")
-            guard UIApplication.shared.applicationState != .active else { return }
-            let content = UNMutableNotificationContent()
-            content.title = "iOS 6"
-            content.body = "slide to unlock"
-            let center = UNUserNotificationCenter.current()
-            center.add(UNNotificationRequest(identifier: "unlocked", content: content, trigger: nil))
-            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { center.removeDeliveredNotifications(withIdentifiers: ["unlocked"]) }
-        }
-    }
-
-    /// The two notifications above come about ten seconds after locking. This one comes at once, where iOS still sends it.
-    private func watchLock() {
-        typealias Register = @convention(c) (UnsafePointer<CChar>, UnsafeMutablePointer<Int32>) -> UInt32
-        let name = "com.apple.springboard.lockstate"
-        guard let found = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "notify_register_check") else { return }
-        guard unsafeBitCast(found, to: Register.self)(name, &stateToken) == 0 else { return }
-        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), Unmanaged.passUnretained(self).toOpaque(), { _, me, _, _, _ in
-            guard let me else { return }
-            let stay = Unmanaged<StayOpen>.fromOpaque(me).takeUnretainedValue()
-            DispatchQueue.main.async { stay.lockChanged() }
-        }, name as CFString, nil, .deliverImmediately)
-    }
-
-    private func lockChanged() {
-        typealias State = @convention(c) (Int32, UnsafeMutablePointer<UInt64>) -> UInt32
-        var state: UInt64 = 0
-        guard let found = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "notify_get_state"),
-              unsafeBitCast(found, to: State.self)(stateToken, &state) == 0 else { return }
-        SelfTest.note("lock state \(state)")
-        if state == 0 { phoneUnlocked() } else { phoneLocked() }
-    }
 }
 
-/// `-selftest setup|lock|control|unlock|stay|power|open` prints whether the page and the phone can talk to each other. Used by the build.
+/// `-selftest setup|slide|lock|control|unlock|stay|power|open` prints whether the page and the phone can talk to each other. Used by the build.
 enum SelfTest {
     private static let place = UserDefaults.standard.string(forKey: "selftest")
     private static var hasLeft = false
     private static var beats = 0
     static var isOn: Bool { place != nil }
     static var isSetup: Bool { place == "setup" }
+
+    /// `-selftest slide` puts the locked iPhone's screen in the app, to see it next to the page and to slide it.
+    static func slide(in box: UIView) {
+        guard place == "slide" else { return }
+        let screen = UIHostingController(rootView: SlideScreen { Phone.shared.slid(); return true })
+        screen.view.frame = box.bounds
+        box.addSubview(screen.view)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { note("{slide}") }
+    }
 
     static func setup(_ phone: Phone) {
         guard isSetup else { return }

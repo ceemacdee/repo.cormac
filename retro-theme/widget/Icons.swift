@@ -1,16 +1,26 @@
 // The Home Screen itself: four widgets, each filling a page with 24 icons over the wallpaper. Nothing needs setting up in them.
+// And the button for the Lock Screen that brings up the slider.
 import AppIntents
 import SwiftUI
 import WidgetKit
 
 @main struct Widgets: WidgetBundle {
-    var body: some Widget { Page1(); Page2(); Page3(); Page4() }
+    var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton() }
 }
 
 struct Page1: Widget { var body: some WidgetConfiguration { page(1, "Page 1") } }
 struct Page2: Widget { var body: some WidgetConfiguration { page(2, "Page 2") } }
 struct Page3: Widget { var body: some WidgetConfiguration { page(3, "Page 3") } }
 struct Page4: Widget { var body: some WidgetConfiguration { page(4, "Page 4") } }
+
+/// Goes where the torch is on the Lock Screen, which is where the slider's own button sits in the picture.
+struct SlideButton: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "retro.slide") {
+            ControlWidgetButton(action: SlideIntent()) { Label("Slide to Unlock", systemImage: "arrow.right") }
+        }.displayName("Slide to Unlock").description("The iOS 6 lock screen.")
+    }
+}
 
 /// The name has to be plain text. Made from a number ("Page \(number)"), it stops the whole extension, and iOS then lists no widget.
 func page(_ number: Int, _ name: LocalizedStringKey) -> some WidgetConfiguration {

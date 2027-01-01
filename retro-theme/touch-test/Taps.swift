@@ -199,7 +199,7 @@ final class Taps: XCTestCase {
 
     func testSetup() {
         app.launch(); sleep(4)
-        for name in ["Save the Lock Screen", "Save the Home Screen", "Show the iOS 6 Lock Screen", "Copy for Claude", "Undo the Last Change", "Done"] {
+        for name in ["Save the Lock Screen", "Save the Home Screen", "Turn On Slide to Unlock", "Copy for Claude", "Undo the Last Change", "Done"] {
             let button = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             guard button.waitForExistence(timeout: 8) else { print("TAP MISSING \(name)"); XCTFail(name); continue }
             button.tap(); check(name)
@@ -251,6 +251,45 @@ final class Taps: XCTestCase {
             ]
             for (n, one) in all.enumerated() where n % 3 == part { tap(one.1 * scale, one.2 * scale, "control: " + one.0) }
         }
+    }
+
+    /// The locked iPhone's screen, shown in the app: half a slide goes back, a whole one goes to the Home Screen.
+    func testSlide() {
+        app.launchArguments = ["-selftest", "slide", "-charging", "YES"]
+        app.launch(); sleep(5); photo("slide")
+        let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: app.frame.height - 93))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 120, dy: 0))); sleep(1); photo("half")
+        print("TAP half a slide: \(app.state == .runningForeground ? "ok   " : "WRONG")"); XCTAssertEqual(app.state, .runningForeground)
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4); photo("slid")
+        let there = app.state != .runningForeground && app.state != .notRunning
+        print("TAP a whole slide: \(there ? "ok   " : "WRONG") (state \(app.state.rawValue))"); XCTAssert(there)
+        app.activate(); sleep(3); photo("again"); XCTAssertNotEqual(app.state, .notRunning)
+    }
+
+    /// Puts the button on iOS's own Lock Screen the way a person does, then uses it.
+    func testLocked() {
+        app.launch(); sleep(3); row("Turn On Slide to Unlock").tap(); sleep(2); answer(); sleep(1); photo("1-on")
+        let lock = NSSelectorFromString("pressLockButton")
+        XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("2-locked")
+        func names(_ step: String) { print("SEEN \(step): " + home.buttons.allElementsBoundByIndex.prefix(45).map { "\($0.label)|\($0.identifier)@\(Int($0.frame.midX)),\(Int($0.frame.midY))" }.joined(separator: "; ")) }
+        names("locked")
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 2); sleep(3); photo("3-held"); names("held")
+        func go(_ words: [String], _ step: String) {
+            for place in [home, XCUIApplication(bundleIdentifier: "com.apple.PosterBoard")] {
+                for word in words {
+                    let it = place.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", word)).firstMatch
+                    if it.waitForExistence(timeout: 4) { it.tap(); sleep(3); print("SEEN \(step): tapped \(it.exists ? it.label : word)"); photo(step); names(step); return }
+                }
+            }
+            print("SEEN \(step): none of \(words)"); photo(step)
+        }
+        go(["Customize", "Customise"], "4-customize"); go(["Lock Screen"], "5-lock"); go(["Remove Flashlight", "Remove Torch", "Remove", "Delete"], "6-minus"); go(["Add Control", "Add Flashlight", "Add"], "7-plus")
+        let find = home.searchFields.firstMatch
+        if find.waitForExistence(timeout: 4) { find.tap(); find.typeText("Slide"); sleep(3); photo("8-search"); names("8-search") }
+        go(["Slide to Unlock"], "9-chosen"); go(["Done"], "10-done")
+        home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 71, dy: home.frame.height - 88)).press(forDuration: 1.2); sleep(4); photo("11-pressed"); names("pressed"); print("SEEN app state \(app.state.rawValue)")
+        let from = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: home.frame.height - 93))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4); photo("12-slid"); print("SEEN app state \(app.state.rawValue)")
     }
 
     func testSlideAndButtons() {
