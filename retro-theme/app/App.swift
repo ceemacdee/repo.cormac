@@ -122,7 +122,11 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             UIPasteboard.general.string = Home.shared.forClaude
             tell("Copied")
         case "paste":
-            if let words = UserDefaults.standard.string(forKey: "clipboard") { UIPasteboard.general.string = words } // only a test starts the app with this
+            if let words = UserDefaults.standard.string(forKey: "clipboard") { // only a test starts the app with this
+                UIPasteboard.general.string = words
+                let back = UIPasteboard.general.string
+                return tell(Home.shared.fromClaude(words) + (back == words ? "" : ", clipboard gave \(back?.count ?? -1)"))
+            }
             tell(Home.shared.fromClaude(UIPasteboard.general.string))
         case "undo": tell(Home.shared.undo() ? "Undone" : "Nothing to undo")
         case "wallpaper", "lock": Wallpaper.save(part(what + ".png")) { tell($0 ? "Saved" : "Not allowed") }

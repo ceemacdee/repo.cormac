@@ -55,7 +55,8 @@ final class Home {
     }
 
     func fromClaude(_ text: String?) -> String {
-        guard let text, let change = Layout.change(in: text) else { return "Nothing to paste" }
+        guard let text, !text.isEmpty else { return "Nothing copied" }
+        guard let change = Layout.change(in: text) else { return "Not understood" }
         let (new, unknown) = layout.changed(change)
         let same = new == layout
         set(new)

@@ -12,7 +12,7 @@ apps = {p["name"]: p["apps"] for p in pages}
 # The four from the Dock go at the bottom of the first page, where they were under the thumb.
 rest = [a for name, group in apps.items() if name != "Dock" for a in group]
 order = rest[:20] + apps["Dock"] + rest[20:]
-LEFT, TOP, WIDTH, HEIGHT = 78, 231, 1014, 1650 # where iOS puts a widget of this size on that screen
+LEFT, TOP, WIDTH, HEIGHT = 72, 201, 1026, 1662 # where iOS 27.2 puts a widget of this size on that screen, measured in a simulator
 
 os.makedirs(os.path.join(out, "icons"), exist_ok=True)
 icons = []

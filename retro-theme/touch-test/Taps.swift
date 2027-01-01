@@ -10,7 +10,7 @@ final class Taps: XCTestCase {
 
     /// Apple's own questions: say yes, as a person would.
     func answer() {
-        for name in ["Allow", "Allow Full Access", "Allow Paste", "OK", "Open"] {
+        for name in ["Allow", "Allow Full Access", "Allow Paste", "Allow While Using App", "OK", "Open"] {
             for place in [home, app] where place.buttons[name].exists { place.buttons[name].firstMatch.tap(); return }
         }
     }
@@ -142,10 +142,13 @@ final class Taps: XCTestCase {
     /// Touches these icons of the real widget. The film shows what a person would see.
     func icons(_ names: [(String, String)]) {
         guard addPage() else { print("TAP MISSING the page"); return XCTFail("no widget") }
-        if let one = thing(["TMaps"]), let other = thing(["Icon 23"]) { print("TAP     icons from \(one.frame) to \(other.frame)") }
+        print("TAP     widget at \(home.icons.matching(NSPredicate(format: "label == 'iOS 6' AND value == 'Widget'")).firstMatch.frame), icons from \(home.buttons["TMaps"].firstMatch.frame) to \(home.buttons["Icon 23"].firstMatch.frame)")
         for (name, id) in names {
-            XCUIApplication(bundleIdentifier: id).launch(); sleep(5); answer(); XCUIDevice.shared.press(.home); sleep(3)
-            guard let icon = thing([name]) else { print("TAP MISSING \(name)"); photo("no\(name)"); XCTFail(name); continue }
+            // Opened once before, so that no first-time question of Apple's is in the picture.
+            XCUIApplication(bundleIdentifier: id).launch(); sleep(5); answer(); sleep(1); answer(); XCUIDevice.shared.press(.home); sleep(3)
+            let icon = home.buttons[name].firstMatch
+            for _ in 1...2 where !icon.exists || icon.frame.midX > home.frame.width { home.swipeLeft(); sleep(2) }
+            guard icon.exists, home.frame.contains(CGPoint(x: icon.frame.midX, y: icon.frame.midY)) else { print("TAP MISSING \(name)"); photo("no\(name)"); XCTFail(name); continue }
             print("TOUCH \(name) \(Date().timeIntervalSince1970)"); press(icon); sleep(8)
             let front = ["retro.theme.ios6", "com.apple.shortcuts", id].filter { XCUIApplication(bundleIdentifier: $0).state == .runningForeground }
             print("TAP \(front == [id] ? "ok   " : "WRONG") \(name): in front \(front)"); photo("after\(name)"); XCTAssertEqual(front, [id], name)
@@ -183,6 +186,7 @@ final class Taps: XCTestCase {
         see("library", in: cuts)
         if cuts.buttons["Automation"].exists { _ = go(["Automation"]); see("automation", in: cuts) }
         _ = go(["New Automation", "Create Shortcut", "New Shortcut", "Add", "plus"]); see("new", in: cuts)
+        _ = go(["Edit"]); see("editor", in: cuts) // behind the screen that offers to write the shortcut for you
         find("notification"); see("searched", in: cuts)
         _ = go(["When I get a notification", "When I receive a notification", "Notification"]); see("trigger", in: cuts)
         _ = go(["Choose", "App"]); see("apps", in: cuts)
