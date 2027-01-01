@@ -1,0 +1,16 @@
+Create one image: a sheet of 9 app icons.
+
+Style: glossy, realistic iPhone app icons from 2012. Rich materials (glass, leather, brushed metal, wood, felt), soft light from the top, a gentle curved shine, deep saturated colour, crisp detail. One bold object per icon, large and centred, readable at thumb size. Each icon's own background fills its whole square right to the edges.
+
+Layout: one square image, highest resolution you can make. A perfectly even grid of 3 columns and 3 rows, 9 icons in total. Every icon is the same size, a plain square with sharp 90-degree corners. Leave a clear gap between icons and around the outside, filled with one flat pure magenta (#FF00FF). No shadows, glow or lines in the gaps. Do not use magenta inside any icon. No words, letters, numbers, company logos or captions anywhere.
+
+Icons, left to right, top row first:
+1. green sprout growing out of a ceramic piggy bank, mint background
+2. price tag on a string with a small gold lightning bolt charm, purple background
+3. office scanner with a bright light bar and a sheet of paper, royal blue background
+4. close-up of black and white piano keys under a polished black lid, warm wood edge
+5. red cast-iron post box with a white envelope in the slot, pale grey background
+6. phone beaming a picture onto a television screen, blue aurora background
+7. chrome speech bubble with three glowing dots, deep green leather background
+8. clay inkwell with a white feather quill, terracotta orange background
+9. blue steel padlock with a person silhouette engraved on it, light blue background

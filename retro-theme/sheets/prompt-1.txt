@@ -1,0 +1,23 @@
+Create one image: a sheet of 16 app icons.
+
+Style: glossy, realistic iPhone app icons from 2012. Rich materials (glass, leather, brushed metal, wood, felt), soft light from the top, a gentle curved shine, deep saturated colour, crisp detail. One bold object per icon, large and centred, readable at thumb size. Each icon's own background fills its whole square right to the edges.
+
+Layout: one square image, highest resolution you can make. A perfectly even grid of 4 columns and 4 rows, 16 icons in total. Every icon is the same size, a plain square with sharp 90-degree corners. Leave a clear gap between icons and around the outside, filled with one flat pure magenta (#FF00FF). No shadows, glow or lines in the gaps. Do not use magenta inside any icon. No words, letters, numbers, company logos or captions anywhere.
+
+Icons, left to right, top row first:
+1. brushed steel tunnel entrance with a glowing blue cable running through it, dark blue background
+2. small vintage television with a glowing purple screen, deep violet background
+3. beige 1990s desktop computer with a black screen and a green cursor block, grey background
+4. translucent purple handheld game console with a directional pad and two buttons, lilac background
+5. silver crescent moon over moonlit rippling water, midnight blue background
+6. polished purple metal shield with a keyhole, dark indigo background
+7. glossy paper shopping bag with rope handles, black and white with a red ribbon, pale grey background
+8. spinning metal battle top throwing sparks, electric blue and orange background
+9. two overlapping terracotta clay speech bubbles, warm cream background
+10. chrome stage microphone in a spotlight, red curtain background
+11. wooden signpost with two blank arrows pointing opposite ways, one red and one blue, sky background
+12. green enamel shield with a raised hand-shaped stop emblem, dark green background
+13. cassette tape with a curved chrome arrow looping backwards around it, orange background
+14. shiny carrot under a magnifying glass, fresh green background
+15. stack of leather-bound books with a ribbon bookmark, teal background
+16. happy orange cartoon cat bouncing on a red pogo stick, light blue background

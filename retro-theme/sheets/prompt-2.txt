@@ -1,0 +1,23 @@
+Create one image: a sheet of 16 app icons.
+
+Style: glossy, realistic iPhone app icons from 2012. Rich materials (glass, leather, brushed metal, wood, felt), soft light from the top, a gentle curved shine, deep saturated colour, crisp detail. One bold object per icon, large and centred, readable at thumb size. Each icon's own background fills its whole square right to the edges.
+
+Layout: one square image, highest resolution you can make. A perfectly even grid of 4 columns and 4 rows, 16 icons in total. Every icon is the same size, a plain square with sharp 90-degree corners. Leave a clear gap between icons and around the outside, filled with one flat pure magenta (#FF00FF). No shadows, glow or lines in the gaps. Do not use magenta inside any icon. No words, letters, numbers, company logos or captions anywhere.
+
+Icons, left to right, top row first:
+1. instant photo of a flower with scissors cutting around it, white and blue background
+2. cardboard shipping box with a globe rising out of it, orange background
+3. game controller resting on a shiny disc, red background
+4. folded denim jacket on a wooden hanger, bright red background
+5. black stone bank building with columns, golden yellow background
+6. white toy rocket standing on a blueprint sheet, dark navy background
+7. rusty armoured car with a saw blade on the front, dusty orange desert background
+8. film clapperboard with a bright blue glass front, dark blue background
+9. leather football and a cricket ball side by side on grass, bright green background
+10. glass globe sitting in a television frame, golden orange background
+11. striped popcorn bucket overflowing with popcorn, dark purple background
+12. glossy play button surrounded by pink cherry blossom petals, sky blue background
+13. electric guitar leaning on a small amplifier, brown brick wall background
+14. golden sun half behind a white rain cloud with drops, blue sky background
+15. two brass keys crossed over a red enamel padlock, dark red background
+16. vintage silver radio microphone with sound rings, teal background

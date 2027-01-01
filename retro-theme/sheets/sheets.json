@@ -1,0 +1,53 @@
+{
+  "style": "Style: glossy, realistic iPhone app icons from 2012. Rich materials (glass, leather, brushed metal, wood, felt), soft light from the top, a gentle curved shine, deep saturated colour, crisp detail. One bold object per icon, large and centred, readable at thumb size. Each icon's own background fills its whole square right to the edges.",
+  "layout": "Layout: one square image, highest resolution you can make. A perfectly even grid of {cols} columns and {rows} rows, {count} icons in total. Every icon is the same size, a plain square with sharp 90-degree corners. Leave a clear gap between icons and around the outside, filled with one flat pure magenta (#FF00FF). No shadows, glow or lines in the gaps. Do not use magenta inside any icon. No words, letters, numbers, company logos or captions anywhere.",
+  "sheets": [
+    { "cols": 4, "rows": 4, "icons": [
+      ["localdevvpn", "brushed steel tunnel entrance with a glowing blue cable running through it, dark blue background"],
+      ["tubi", "small vintage television with a glowing purple screen, deep violet background"],
+      ["idos3", "beige 1990s desktop computer with a black screen and a green cursor block, grey background"],
+      ["delta", "translucent purple handheld game console with a directional pad and two buttons, lilac background"],
+      ["sleepstream", "silver crescent moon over moonlit rippling water, midnight blue background"],
+      ["protonvpn", "polished purple metal shield with a keyhole, dark indigo background"],
+      ["myer", "glossy paper shopping bag with rope handles, black and white with a red ribbon, pale grey background"],
+      ["beyblade", "spinning metal battle top throwing sparks, electric blue and orange background"],
+      ["claudeduet", "two overlapping terracotta clay speech bubbles, warm cream background"],
+      ["rhymegame", "chrome stage microphone in a spotlight, red curtain background"],
+      ["wouldyourather", "wooden signpost with two blank arrows pointing opposite ways, one red and one blue, sky background"],
+      ["adguard", "green enamel shield with a raised hand-shaped stop emblem, dark green background"],
+      ["reverseplay", "cassette tape with a curved chrome arrow looping backwards around it, orange background"],
+      ["yuka", "shiny carrot under a magnifying glass, fresh green background"],
+      ["librariesvic", "stack of leather-bound books with a ribbon bookmark, teal background"],
+      ["pogocat", "happy orange cartoon cat bouncing on a red pogo stick, light blue background"]
+    ] },
+    { "cols": 4, "rows": 4, "icons": [
+      ["photoroom", "instant photo of a flower with scissors cutting around it, white and blue background"],
+      ["alibaba", "cardboard shipping box with a globe rising out of it, orange background"],
+      ["cex", "game controller resting on a shiny disc, red background"],
+      ["depop", "folded denim jacket on a wooden hanger, bright red background"],
+      ["commbank", "black stone bank building with columns, golden yellow background"],
+      ["expogo", "white toy rocket standing on a blueprint sheet, dark navy background"],
+      ["earntodie2", "rusty armoured car with a saw blade on the front, dusty orange desert background"],
+      ["stan", "film clapperboard with a bright blue glass front, dark blue background"],
+      ["kayo", "leather football and a cricket ball side by side on grass, bright green background"],
+      ["sbs", "glass globe sitting in a television frame, golden orange background"],
+      ["binge", "striped popcorn bucket overflowing with popcorn, dark purple background"],
+      ["animekaii", "glossy play button surrounded by pink cherry blossom petals, sky blue background"],
+      ["garageringtones", "electric guitar leaning on a small amplifier, brown brick wall background"],
+      ["bom", "golden sun half behind a white rain cloud with drops, blue sky background"],
+      ["twofas", "two brass keys crossed over a red enamel padlock, dark red background"],
+      ["voiceplus", "vintage silver radio microphone with sound rings, teal background"]
+    ] },
+    { "cols": 3, "rows": 3, "icons": [
+      ["spriggy", "green sprout growing out of a ceramic piggy bank, mint background"],
+      ["zyft", "price tag on a string with a small gold lightning bolt charm, purple background"],
+      ["epson", "office scanner with a bright light bar and a sheet of paper, royal blue background"],
+      ["piano", "close-up of black and white piano keys under a polished black lid, warm wood edge"],
+      ["auspost", "red cast-iron post box with a white envelope in the slot, pale grey background"],
+      ["screenmirroring", "phone beaming a picture onto a television screen, blue aurora background"],
+      ["chatgpt", "chrome speech bubble with three glowing dots, deep green leather background"],
+      ["claude", "clay inkwell with a white feather quill, terracotta orange background"],
+      ["msauthenticator", "blue steel padlock with a person silhouette engraved on it, light blue background"]
+    ] }
+  ]
+}
