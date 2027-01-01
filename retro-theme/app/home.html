@@ -20,7 +20,7 @@ input{flex:1;min-width:0;height:31px;border-radius:6px;border:1px solid #222;pad
 <div id="one" hidden><input id="name" maxlength="30" autocomplete="off" autocorrect="off"><button class="b" id="save">Save</button><button class="b g" id="hide"></button></div></footer>
 <script>
 const $ = s => document.querySelector(s), say = m => window.webkit?.messageHandlers?.ios?.postMessage(m);
-let layout = { size: 60, names: true, icons: [] }, base = '', on = null;
+let layout = { size: 60, names: true, icons: [] }, pictures = {}, on = null;
 const send = () => { say({ cmd: 'layout', do: 'set', layout: JSON.stringify(layout) }); draw(); };
 const icon = i => layout.icons.find(x => x.id === i);
 function draw() {
@@ -32,7 +32,7 @@ function draw() {
     const h = document.createElement('h2'), page = document.createElement('div'); h.textContent = title; page.className = 'page';
     for (const x of icons) {
       const b = document.createElement('button'), p = document.createElement('img'), t = document.createElement('span');
-      b.className = 'i' + (x.id === on ? ' on' : ''); b.dataset.id = x.id; p.src = base + encodeURIComponent(x.id) + '.png'; t.textContent = x.name; b.append(p, t); page.append(b);
+      b.className = 'i' + (x.id === on ? ' on' : ''); b.dataset.id = x.id; p.src = pictures[x.id] || ''; t.textContent = x.name; b.append(p, t); page.append(b);
       b.onclick = () => tap(x.id);
     }
     main.append(h, page);
@@ -46,11 +46,12 @@ function tap(id) {
   else { const a = layout.icons.findIndex(x => x.id === on), b = layout.icons.findIndex(x => x.id === id), i = layout.icons; [i[a], i[b]] = [i[b], i[a]]; const h = i[a].hidden; i[a].hidden = i[b].hidden; i[b].hidden = h; on = null; return send(); }
   draw();
 }
+$('#name').onfocus = () => setTimeout(() => $('#name').setSelectionRange(0, 99));
 $('#save').onclick = () => { const t = $('#name').value.trim(); if (t) icon(on).name = t; on = null; $('#name').blur(); send(); };
 $('#hide').onclick = () => { const x = icon(on); x.hidden = !x.hidden; on = null; send(); };
 $('#less').onclick = () => { layout.size = Math.max(40, layout.size - 4); send(); }; $('#more').onclick = () => { layout.size = Math.min(70, layout.size + 4); send(); };
 $('#names').onclick = () => { layout.names = !layout.names; send(); };
 $('#reset').onclick = () => say({ cmd: 'layout', do: 'reset' }); $('#undo').onclick = () => say({ cmd: 'layout', do: 'undo' }); $('#done').onclick = () => say({ cmd: 'layout', do: 'done' });
-window.layout = (text, from) => { layout = JSON.parse(text); base = from; on = null; draw(); };
+window.layout = (text, more) => { layout = JSON.parse(text); Object.assign(pictures, more); on = null; draw(); };
 say({ cmd: 'layout', do: 'get' });
 </script></body></html>

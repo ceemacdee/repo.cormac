@@ -14,6 +14,13 @@ final class Home {
     private var shipped: Layout { Layout.read(Home.widget.flatMap { try? Data(contentsOf: $0.appendingPathComponent("layout.json")) }) ?? Layout(icons: []) }
     var layout: Layout { Layout.read(try? Data(contentsOf: file)) ?? shipped }
 
+    /// Every icon's picture, for the page where they are changed.
+    var pictures: [String: String] {
+        Dictionary(layout.icons.compactMap { icon in
+            Home.widget.flatMap { try? Data(contentsOf: $0.appendingPathComponent("icons/\(icon.id).png")) }.map { (icon.id, "data:image/png;base64," + $0.base64EncodedString()) }
+        }, uniquingKeysWith: { one, _ in one })
+    }
+
     func set(_ new: Layout) {
         guard new != layout else { return }
         try? layout.data.write(to: before, options: .atomic)

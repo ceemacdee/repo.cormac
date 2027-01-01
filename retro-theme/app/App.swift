@@ -121,7 +121,9 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         case "copy":
             UIPasteboard.general.string = Home.shared.forClaude
             tell("Copied")
-        case "paste": tell(Home.shared.fromClaude(UIPasteboard.general.string))
+        case "paste":
+            if let words = UserDefaults.standard.string(forKey: "clipboard") { UIPasteboard.general.string = words } // only a test starts the app with this
+            tell(Home.shared.fromClaude(UIPasteboard.general.string))
         case "undo": tell(Home.shared.undo() ? "Undone" : "Nothing to undo")
         case "wallpaper", "lock": Wallpaper.save(part(what + ".png")) { tell($0 ? "Saved" : "Not allowed") }
         case "nudge": stay.askToNudge { tell($0 ? "On" : "Off") }
@@ -143,7 +145,8 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         case "reset": Home.shared.reset()
         default: break
         }
-        let list: [Any] = [String(decoding: Home.shared.layout.data, as: UTF8.self), (Home.widget?.appendingPathComponent("icons/").absoluteString ?? "")]
+        // The page can't open the widget's own folder, so the pictures go along, once.
+        let list: [Any] = [String(decoding: Home.shared.layout.data, as: UTF8.self), what == "get" ? Home.shared.pictures : [:]]
         guard let data = try? JSONSerialization.data(withJSONObject: list) else { return }
         web.evaluateJavaScript("window.layout(...\(String(decoding: data, as: UTF8.self))); null")
     }
