@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 @main struct Widgets: WidgetBundle {
-    var body: some Widget { Page1(); Page2(); Page3(); Page4(); DateWidget() }
+    var body: some Widget { Page1(); Page2(); Page3(); Page4() }
 }
 
 struct Page1: Widget { var body: some WidgetConfiguration { page(1) } }
@@ -16,26 +16,6 @@ func page(_ number: Int) -> some WidgetConfiguration {
     StaticConfiguration(kind: "retro.page.\(number)", provider: Source(number: number)) { PageView(moment: $0) }
         .configurationDisplayName("Page \(number)").description("24 iOS 6 icons. Put it on a page of its own.")
         .supportedFamilies([.systemExtraLargePortrait]).contentMarginsDisabled().containerBackgroundRemovable(false)
-}
-
-/// The date under the time on iOS's own Lock Screen, as iOS 6 had it. At the top of its space, to be close to the clock.
-struct DateWidget: Widget {
-    struct Day: TimelineEntry { let date: Date }
-    struct Days: TimelineProvider {
-        func placeholder(in context: Context) -> Day { Day(date: .now) }
-        func getSnapshot(in context: Context, completion: @escaping (Day) -> Void) { completion(Day(date: .now)) }
-        func getTimeline(in context: Context, completion: @escaping (Timeline<Day>) -> Void) {
-            let today = Calendar.current.startOfDay(for: .now)
-            completion(Timeline(entries: (0..<14).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }.map { Day(date: $0) }, policy: .atEnd))
-        }
-    }
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "retro.date", provider: Days()) { day in
-            Text(day.date, format: .dateTime.weekday(.wide).day().month(.wide)).font(.custom("HelveticaNeue", size: 19)).lineLimit(1).minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).containerBackground(.clear, for: .widget)
-        }
-        .configurationDisplayName("Date").description("The date under the time, for the Lock Screen.").supportedFamilies([.accessoryRectangular]).contentMarginsDisabled()
-    }
 }
 
 struct Moment: TimelineEntry { let date = Date(), layout: Layout, number: Int }
