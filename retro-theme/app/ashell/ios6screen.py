@@ -114,7 +114,7 @@ class ObjC:
             return ctypes.addressof(b)
         return made
 
-    def main(self, job, wait=3.0):
+    def main(self, job, wait=15.0):
         """What `job()` answers on the main thread, or raises there."""
         self.count += 1
         number, turn = self.count, [job, threading.Event(), None, None]
@@ -173,7 +173,7 @@ class Phone:
             while not self.back:
                 self._step()
         finally:
-            self.o.main(self._close, 10)
+            self.o.main(self._close)
             log("closed")
 
     def _step(self):
