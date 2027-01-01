@@ -17,8 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [testGallery]
-        sign: ['NO', 'YES']
+        test: [testSlide, testLocked]
     steps:
       - uses: actions/checkout@v4
       - name: Get ready
@@ -34,7 +33,8 @@ jobs:
               if best: print(names[best[0]]); break")
           echo "id=$id" >> "$GITHUB_ENV"; (xcrun simctl boot "$id" || true) &
           bash parts.sh
-          set +e; xcodebuild build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_ACTIVE_COMPILATION_CONDITIONS=TRIAL CODE_SIGNING_ALLOWED=${{ matrix.sign }} CODE_SIGN_IDENTITY=- -project Taps.xcodeproj -scheme Taps -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/build.txt" 2>&1; built=$?
+          # Signed, if only by itself: iOS can't look up what a button does in an unsigned app, and stops the widget.
+          set +e; xcodebuild build-for-testing SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_ACTIVE_COMPILATION_CONDITIONS=TRIAL CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -project Taps.xcodeproj -scheme Taps -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/build.txt" 2>&1; built=$?
           grep -E 'error:|BUILD|^CompileSwift.*Retro|failed' "$RUNNER_TEMP/build.txt" | cut -c1-300 | sort -u | head -40; find "$RUNNER_TEMP/dd/Build/Products" -name '*.appex' | head; exit $built
       - name: Does iOS take it, and does it look the same
         working-directory: retro-theme/touch-test
@@ -50,13 +50,11 @@ jobs:
         working-directory: retro-theme/touch-test
         run: |
           set +e; set -uo pipefail
-          # A machine that has just started is too busy for iOS to draw anyone's buttons: wait until it is quiet.
-          for i in $(seq 1 24); do echo "TEST load $(date +%T) $(sysctl -n vm.loadavg)"; [ ${{ matrix.test }} = testLocked ] || break; # only the last test needs it quiet
-            sysctl -n vm.loadavg | awk '{exit !($2 < 5)}' && break; sleep 15; done
-          [ ${{ matrix.test }} != testSlide ] && (while :; do for p in RetroIcons RetroButton RetroSlide; do pid=$(pgrep -x $p | head -1); [ -n "$pid" ] && { echo "== $p $pid $(date +%T) load $(sysctl -n vm.loadavg) $(ps -o time=,%cpu=,state= -p $pid)"; sample $pid 1 -mayDie -file /dev/stdout 2>/dev/null | sed -n '/^Call graph/,/Total number/p' | head -45; }; done; sleep 3; done > "$RUNNER_TEMP/sample.txt" 2>&1) &
           xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|^SEEN|^PHOTO|error:|crashed|Test Case|TEST (EXEC|SUCC|FAIL)' | cut -c1-3000; result=${PIPESTATUS[0]}
+          if [ ${{ matrix.test }} = testLocked ]; then
+            xcrun simctl shutdown "$id"; sleep 5; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" >/dev/null; sleep 60; echo "TEST switched off and on"
+            xcodebuild test-without-building -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing Taps/Taps/testRestarted -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | grep --line-buffered -E '^TAP|^SEEN|^PHOTO|error:|crashed|Test Case' | cut -c1-3000; r=${PIPESTATUS[0]}; [ $r = 0 ] || result=$r
+          fi
           for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../app/test/crash.py "$f"; done
-          find ~/Library/Developer/CoreSimulator/Devices/$id/data/Containers -name said.txt -exec cat {} + | sed 's/^/TEST said: /' | cut -c1-400 | head -60
-          [ ${{ matrix.test }} != testSlide ] && xcrun simctl spawn "$id" log show --last 16m --info --debug --style compact --predicate 'process == "RetroSlide" OR process == "RetroIcons" OR process == "RetroButton" OR (process == "linkd" AND (eventMessage CONTAINS "retro" OR messageType >= 16)) OR (process == "chronod" AND (messageType >= 16 OR eventMessage CONTAINS "reload: ")) OR (process == "SpringBoard" AND (eventMessage CONTAINS "retro" OR eventMessage CONTAINS[c] "securecapture" OR eventMessage CONTAINS[c] "LockedCamera"))' 2>/dev/null | grep -v 'Filtering the log' | cut -c1-900 > "$RUNNER_TEMP/log.txt"; wc -l "$RUNNER_TEMP/log.txt" | sed 's/^/LOG lines /'; cut -c12- "$RUNNER_TEMP/log.txt" | sed -E 's/\[[0-9a-f]+:[0-9a-f]+\]//; s/0x[0-9a-f]+/0x/g; s/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g' | awk '{k=substr($0,14)} !seen[k]++' | sed 's/^/LOG /' | head -900
-          [ -s "$RUNNER_TEMP/sample.txt" ] && grep '^==' "$RUNNER_TEMP/sample.txt" | sed 's/^/SAMPLE /' | head -120; cut -c1-170 "$RUNNER_TEMP/sample.txt" 2>/dev/null | sed 's/^/STACK /' | head -700
+          [ ${{ matrix.test }} != testSlide ] && xcrun simctl spawn "$id" log show --last 16m --info --debug --style compact --predicate 'process == "RetroSlide" OR process == "RetroIcons" OR (process == "linkd" AND (eventMessage CONTAINS "retro" OR messageType >= 16)) OR (process == "chronod" AND (messageType >= 16 OR eventMessage CONTAINS "reload: ")) OR (process == "SpringBoard" AND (eventMessage CONTAINS "retro" OR eventMessage CONTAINS[c] "securecapture" OR eventMessage CONTAINS[c] "LockedCamera"))' 2>/dev/null | grep -v 'Filtering the log' | cut -c1-900 > "$RUNNER_TEMP/log.txt"; wc -l "$RUNNER_TEMP/log.txt" | sed 's/^/LOG lines /'; cut -c12- "$RUNNER_TEMP/log.txt" | sed -E 's/\[[0-9a-f]+:[0-9a-f]+\]//; s/0x[0-9a-f]+/0x/g; s/[0-9A-F]{8}-[0-9A-F-]{27}/ID/g' | awk '{k=substr($0,14)} !seen[k]++' | sed 's/^/LOG /' | head -900
           exit $result

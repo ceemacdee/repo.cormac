@@ -268,10 +268,6 @@ final class Taps: XCTestCase {
         print("TAP locked again, and a second slide: \(app.state != .runningForeground ? "ok   " : "WRONG")"); XCTAssertNotEqual(app.state, .runningForeground)
     }
 
-    /// Only as far as the list of buttons, to see which ones iOS draws.
-    func testGallery() { only = true; testLocked() }
-    private var only = false
-
     /// Puts the button on iOS's own Lock Screen the way a person does, then uses it.
     func testLocked() {
         app.launch(); answer(); let on = row("Turn On Slide to Unlock")
@@ -302,27 +298,34 @@ final class Taps: XCTestCase {
             guard let box = gallery.map({ $0.searchFields.firstMatch }).first(where: { $0.waitForExistence(timeout: 5) }) else { return print("SEEN \(step): nowhere to search") }
             box.tap(); sleep(1); box.typeText(words); sleep(20); photo(step)
         }
-        find("iOS 6", "7-search"); sleep(40); photo("7-search-60s"); if only { sleep(60); return photo("7-search-120s") }
-        go(["Slide to Unlock"], "8-chosen"); go(["Add Quick Action"], "9-plus"); find("iOS 6", "9-search"); go(["Feather"], "9-chosen"); go(["Done"], "9-done")
+        find("iOS 6", "7-search"); go(["Slide to Unlock"], "8-chosen"); go(["Done"], "9-done")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); sleep(3)
-        // Opening the app asks iOS to draw both again, with the machine quiet by now.
-        for round in 1...2 {
-            app.activate(); sleep(45)
-            XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("10-locked-\(round)"); names("10-locked-\(round)")
-        }
-        func orb(_ kind: String) -> XCUIElement { home.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'orb' AND identifier CONTAINS[c] %@", kind)).firstMatch }
-        func wake() { XCUIDevice.shared.perform(lock); sleep(2); if !orb("slide").exists || !orb("slide").isHittable { XCUIDevice.shared.perform(lock); sleep(2) } }
-        for (kind, name) in [("feather", "the light one"), ("slide", "the arrow")] {
-            for hold in [0.6, 1.5] {
-                wake(); let it = orb(kind)
-                guard it.waitForExistence(timeout: 5) else { print("SEEN \(name): not there"); continue }
-                print("SEEN \(name) before: label '\(it.label)' value '\(it.value ?? "")' at \(it.frame)")
-                it.press(forDuration: hold); sleep(1); photo("\(kind)-\(hold)-1s"); sleep(3); photo("\(kind)-\(hold)-4s")
-                print("SEEN \(name) held \(hold) s: label '\(it.exists ? it.label : "gone")' value '\(it.exists ? "\(it.value ?? "")" : "")', app state \(app.state.rawValue)")
-            }
-        }
+        arrow("first"); arrow("second")
+        app.terminate(); sleep(2); arrow("app closed")
+    }
+
+    /// The same after the iPhone was switched off and on. Nothing here starts the app.
+    func testRestarted() { arrow("restarted"); arrow("restarted, again") }
+
+    /// Locks the iPhone, holds the arrow and slides. It has to end on the Home Screen.
+    private func arrow(_ when: String) {
+        let lock = NSSelectorFromString("pressLockButton"), step = when.replacingOccurrences(of: ",", with: "").replacingOccurrences(of: " ", with: "-")
+        let it = home.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'orb' AND identifier CONTAINS[c] 'slide'")).firstMatch
+        let slide = XCUIApplication(bundleIdentifier: "retro.theme.ios6.slide")
+        func states() -> String { "app \(app.state.rawValue), lock screen extension \(slide.state.rawValue)" }
+        print("SEEN \(when) before: \(states())")
+        XCUIDevice.shared.perform(lock); sleep(3)
+        if !(it.exists && it.isHittable) { XCUIDevice.shared.perform(lock); sleep(3) }
+        photo(step + "-locked")
+        guard it.waitForExistence(timeout: 10) else { print("TAP \(when), arrow: WRONG, not there"); return XCTFail("no arrow") }
+        print("SEEN \(when) arrow: '\(it.label)' \(states())")
+        it.press(forDuration: 1); sleep(2); photo(step + "-held"); print("SEEN \(when) held: \(states())"); sleep(3); photo(step + "-held-5s"); print("SEEN \(when) held, 5 s: \(states())")
+        let shows = !(it.exists && it.isHittable)
+        print("TAP \(when), holding the arrow: \(shows ? "ok" : "WRONG, nothing came up")"); XCTAssert(shows, when)
         let from = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: home.frame.height - 93))
-        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4); photo("12-slid"); print("SEEN app state \(app.state.rawValue)")
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 260, dy: 0))); sleep(5); photo(step + "-slid")
+        let there = home.icons["Safari"].exists && home.icons["Safari"].isHittable && app.state != .runningForeground
+        print("TAP \(when), slide: \(there ? "ok" : "WRONG") (\(states()))"); XCTAssert(there, when)
     }
 
     func testSlideAndButtons() {
