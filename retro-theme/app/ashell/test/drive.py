@@ -67,6 +67,11 @@ def first():
     p.handle = handle
     page = ask(p, "{size:[innerWidth,innerHeight],ratio:devicePixelRatio,back:window.ios6back,bright:phone.brightness,time:document.querySelector('#time').textContent}")
     say("the page answers", bool(page) and page["size"][0] == 390, page)
+    p.tell("""(async()=>{const size=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth);i.onerror=()=>r(0);i.src=u});
+      window.walls=await Promise.all(['#lock','#control'].map(s=>size(getComputedStyle(document.querySelector(s)).backgroundImage.slice(5,-2))))})()""".replace("\n", " "))
+    time.sleep(1.5)
+    art = ask(p, "{walls:window.walls,missing:[...document.images].filter(i=>i.getAttribute('src')&&!i.naturalWidth).map(i=>i.getAttribute('src')),carrier:document.querySelector('.carrier').textContent}")
+    say("the pictures load", bool(art) and art["walls"] == [39, 39] and not art["missing"] and art["carrier"] == "Test", art)
     bar = o.main(lambda: o.call(o.ID_, o.call(o.ID_, p.scene, "statusBarManager"), "description") and
                  o.call(o.BOOL_, o.call(o.ID_, p.scene, "statusBarManager"), "isStatusBarHidden"))
     say("iOS's own status bar is hidden", bar is True, bar)

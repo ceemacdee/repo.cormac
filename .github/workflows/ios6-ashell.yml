@@ -33,7 +33,7 @@ jobs:
           if [ ! -d "$app/python/lib/python3.13/lib-dynload" ]; then cp -R "$(find py -type d -name lib-dynload -path '*arm64*' | head -1)" "$app/python/lib/python3.13/"; fi
           find "$app/python" -name '_ctypes*'
           cd "$GITHUB_WORKSPACE/retro-theme/app/ashell"
-          python3 pack.py - "$app/iOS6.pyz"; cp test/drive.py test/Info.plist "$app/"
+          python3 test/colours.py "$RUNNER_TEMP/art"; python3 pack.py "$RUNNER_TEMP/art" "$app/iOS6.pyz"; cp test/drive.py test/Info.plist "$app/"
           xcrun -sdk iphonesimulator clang -fobjc-arc -fmodules -target arm64-apple-ios16.0-simulator -F "$app/Frameworks" -framework Python -framework UIKit -framework Foundation -Wl,-rpath,@executable_path/Frameworks test/host.m -o "$app/Host"
           codesign -s - -f --deep "$app" || true
           wait
