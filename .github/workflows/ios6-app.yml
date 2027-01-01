@@ -2,7 +2,7 @@ name: iOS 6 app
 on:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
-    paths: [retro-theme/app/**, retro-theme/touch-test/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', .github/workflows/ios6-app.yml]
+    paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', .github/workflows/ios6-app.yml]
 concurrency:
   group: ios6-app
   cancel-in-progress: true
@@ -33,19 +33,26 @@ jobs:
           git add retro-theme/app/built; git commit -qm "Built app, without pictures [skip ci]"
           for i in 1 2 3; do git push origin HEAD:claude/optimistic-heisenberg-xsmf55 && exit 0; git pull -q --rebase origin claude/optimistic-heisenberg-xsmf55; done; exit 1
   simulator:
-    runs-on: macos-26
+    runs-on: xcode-27 # the iPhone this is for has iOS 27; the other tests are in ios6-app-27.yml
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [unlock, stay, setup]
+        part: [stay]
     steps:
       - uses: actions/checkout@v4
       - name: Build it for the simulator
         working-directory: retro-theme/app
         run: |
           set -euo pipefail
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid'])"); echo "$id" > "$RUNNER_TEMP/id"
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
+          d = json.load(sys.stdin)['devices']; version = lambda r: [int(n) for n in re.findall(r'iOS-(\d+)-(\d+)$', r)[0]]
+          for r in sorted((r for r in d if re.search(r'iOS-\d+-\d+$', r)), key=version, reverse=True):
+              names = {x['name']: x['udid'] for x in d[r]}
+              best = [n for p in (r'iPhone \d+e$', r'iPhone \d+ Pro$', r'iPhone \d+$') for n in sorted(names, reverse=True) if re.match(p, n)]
+              if best: print(names[best[0]]); break")
+          echo "$id" > "$RUNNER_TEMP/id"
           (xcrun simctl boot "$id" || true) &
           sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web"
           xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift Setup.swift -o "$sim/Retro"
@@ -112,39 +119,3 @@ jobs:
         with:
           name: screenshots-${{ matrix.part }}
           path: ${{ runner.temp }}/shots/*.png
-  taps:
-    runs-on: macos-26
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        test: [testSetup, testControl, testSlideAndButtons]
-        code: [now]
-    steps:
-      - uses: actions/checkout@v4
-      - name: Get ready
-        working-directory: retro-theme/touch-test
-        run: |
-          set -euo pipefail
-          # The version that ended at the first touch on a real iPhone, to know that this test would have seen it.
-          if [ "${{ matrix.code }}" = before ]; then git fetch -q --depth 1 origin 54ac773693d9516457a550dcc0495d59cb74aef2; git checkout -q FETCH_HEAD -- ../app/App.swift; git diff --cached --stat; fi
-          # The newest iOS here, on a phone with the iPhone 13 Pro's screen size if there is one.
-          id=$(xcrun simctl list devices available -j | python3 -c "
-          import json, re, sys
-          d = json.load(sys.stdin)['devices']; version = lambda r: [int(n) for n in re.findall(r'iOS-(\d+)-(\d+)$', r)[0]]
-          for r in sorted((r for r in d if re.search(r'iOS-\d+-\d+$', r)), key=version, reverse=True):
-              names = {x['name']: x['udid'] for x in d[r]}
-              best = [n for p in (r'iPhone \d+e$', r'iPhone \d+ Pro$', r'iPhone \d+$') for n in sorted(names, reverse=True) if re.match(p, n)]
-              if best: print(names[best[0]]); break")
-          echo "id=$id" >> "$GITHUB_ENV"; xcodebuild -version; xcrun simctl list devices | grep -E "^--|$id" | grep -B1 "$id"
-          mkdir -p parts/web; cp ../app/index.html ../app/setup.html parts/web/; cp ../app/Info.plist parts/; python3 ../app/ashell/test/colours.py parts/web/art; python3 ../app/test/setup.py parts/setup
-          xcrun simctl boot "$id" || true
-      - name: Touch every button
-        working-directory: retro-theme/touch-test
-        run: |
-          set +e; set -uo pipefail
-          xcodebuild test SWIFT_OPTIMIZATION_LEVEL=-O -project Taps.xcodeproj -scheme Taps -destination "id=$id" -only-testing "Taps/Taps/${{ matrix.test }}" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/out.txt" | grep --line-buffered -E '^TAP|error:|crashed|Test Case|TEST (SUCC|FAIL)' | cut -c1-300; result=${PIPESTATUS[0]}
-          sleep 5; for f in $(ls -t ~/Library/Logs/DiagnosticReports/Retro*.ips 2>/dev/null | head -2); do echo "REPORT $f"; python3 ../app/test/crash.py "$f"; done
-          [ "$result" = 0 ] || tail -25 "$RUNNER_TEMP/out.txt" | cut -c1-250
-          [ "${{ matrix.code }}" = before ] && exit 0
-          exit $result
