@@ -4,7 +4,7 @@
 // Otherwise it builds every icon from the built-in art, into dist/.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homeWallpaper, iconIds, iconSvg, lockWallpaper } from './icons.mjs';
@@ -92,8 +92,10 @@ try {
     pngs[a.id] = await shoot(art, ICON, ICON, join(dist, 'icons', `${a.id}.png`));
   }
 
-  await shoot(homeWallpaper(), 1170, 2532, join(dist, 'wallpaper-home.png'));
-  await shoot(lockWallpaper(), 1170, 2532, join(dist, 'wallpaper-lock.png'));
+  for (const [name, draw] of [['wallpaper-home.png', homeWallpaper], ['wallpaper-lock.png', lockWallpaper]]) {
+    if (existsSync(join(mine, name))) copyFileSync(join(mine, name), join(dist, name));
+    else await shoot(draw(), 1170, 2532, join(dist, name));
+  }
 
   const kind = (k) => all.filter((a) => a.link === k);
   const sets = [
