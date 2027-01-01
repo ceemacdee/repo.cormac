@@ -37,23 +37,49 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Try it in the iPhone simulator
+      - name: Build it for the simulator
         working-directory: retro-theme/app
         run: |
           set -euo pipefail
-          sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web" "$RUNNER_TEMP/shots"
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid'])"); echo "$id" > "$RUNNER_TEMP/id"
+          (xcrun simctl boot "$id" || true) &
+          sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web"
           xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios16.0-simulator App.swift -o "$sim/Retro"
           sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html "$sim/web/"
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for r in sorted(d) if 'iOS' in r for x in d[r]]; p=[x for x in c if x['name'].startswith('iPhone')]; print(p[-1]['udid']); print(p[-1]['name'], file=sys.stderr)")
-          xcrun simctl bootstatus "$id" -b
-          xcrun simctl install "$id" "$sim"
+          python3 ashell/test/colours.py "$sim/web/art"
+          wait
+      - name: Try it
+        run: |
+          set -uo pipefail
+          id=$(cat "$RUNNER_TEMP/id"); T=$RUNNER_TEMP; mkdir -p "$T/shots"; bad=0
+          xcrun simctl bootstatus "$id" -b > /dev/null
+          xcrun simctl spawn "$id" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1 || true
+          xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit.enrollmentChanged || true
+          xcrun simctl install "$id" "$T/sim/Retro.app"
+          # Say yes to "Do you want to allow iOS 6 to use Face ID?" ahead of time; nobody is here to tap it.
+          db=~/Library/Developer/CoreSimulator/Devices/$id/data/Library/TCC/TCC.db
+          sqlite3 "$db" "REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags) VALUES ('kTCCServiceFaceID','retro.theme.ios6',0,2,2,1,0)" || sqlite3 "$db" '.schema access' || true
+          say() { if [ "$2" = 0 ]; then echo "TEST ok   $1"; else echo "TEST FAIL $1"; bad=1; fi; }
+          until_() { for i in $(seq "$1"); do grep -q "$2" "$3" && return 0; sleep .5; done; return 1; }
+          start() { : > "$T/$1.txt"; (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest "$1" -charging YES > "$T/$1.txt" 2>&1 &); until_ 80 'SELFTEST {' "$T/$1.txt"; }
+          shot() { xcrun simctl io "$id" screenshot "$T/shots/$1.png" > /dev/null 2>&1; }
           for place in lock control; do
-            (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest $place -charging YES > "$RUNNER_TEMP/$place.txt" 2>&1 &)
-            sleep 14
-            xcrun simctl io "$id" screenshot "$RUNNER_TEMP/shots/$place.png"
-            cat "$RUNNER_TEMP/$place.txt"; grep -q 'SELFTEST {' "$RUNNER_TEMP/$place.txt"
-            echo "::notice title=$place::$(grep -o '{.*}' "$RUNNER_TEMP/$place.txt" | head -1)"
+            start $place; say "$place: the page answers" $?; shot $place
+            grep -q '"walls":\[39,39\],"missing":0' "$T/$place.txt"; say "$place: the pictures load" $?
           done
+          grep -q '"control":true' "$T/control.txt"; say "the Control icon" $?
+          start unlock; sleep 2; shot unlock
+          for i in $(seq 20); do grep -q 'SELFTEST asked' "$T/unlock.txt" && break; xcrun simctl spawn "$id" notifyutil -p com.apple.BiometricKit_Sim.pearl.match; sleep 2; done
+          until_ 10 'SELFTEST asked true 0' "$T/unlock.txt"; say "Face ID answers" $?
+          until_ 20 'SELFTEST left' "$T/unlock.txt"; say "then the Home Screen" $?
+          sleep 2; shot after
+          xcrun simctl launch "$id" retro.theme.ios6 > /dev/null
+          until_ 30 'SELFTEST back \[false,false,0,false\]' "$T/unlock.txt"; say "opened again, and locked again" $?
+          shot again
+          grep -h SELFTEST "$T"/{lock,control,unlock}.txt | tr -d '\r'
+          ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i retro | head -3 || true
+          for s in lock control unlock after again; do sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
+          [ $bad = 0 ] && echo "TEST DONE PASS" || { echo "TEST DONE FAILED"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

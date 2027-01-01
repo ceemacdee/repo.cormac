@@ -22,7 +22,7 @@ struct RetroApp: App {
         .onChange(of: phase) { now in
             switch now {
             case .background: phone.left()
-            case .active: phone.update()
+            case .active: phone.update(); SelfTest.back(phone)
             default: break
             }
         }
@@ -51,7 +51,7 @@ struct Screen: UIViewRepresentable {
     func updateUIView(_ view: UIView, context: Context) {}
 }
 
-final class Phone: NSObject, WKScriptMessageHandler {
+final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     let volumeView = MPVolumeView()
     let routeView = AVRoutePickerView()
     let web: WKWebView
@@ -60,6 +60,7 @@ final class Phone: NSObject, WKScriptMessageHandler {
     private var volumeWatch: NSKeyValueObservation?
     private var ready = false
     private var wanted = "lock"
+    private var asking: LAContext?
     private var undo: String?
     private var torchOn = false
     private var coverID: MPMediaEntityPersistentID?
@@ -70,6 +71,7 @@ final class Phone: NSObject, WKScriptMessageHandler {
         web = WKWebView(frame: .zero, configuration: setup)
         super.init()
         setup.userContentController.add(self, name: "ios")
+        web.navigationDelegate = self
         web.isOpaque = false
         web.backgroundColor = .black
         web.scrollView.isScrollEnabled = false
@@ -132,6 +134,13 @@ final class Phone: NSObject, WKScriptMessageHandler {
     func left() {
         wanted = "lock"
         show("lock")
+        SelfTest.note("left")
+    }
+
+    /// iOS can shut the page down while the app waits in the background. Without this it would come back black.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        ready = false
+        webView.reload()
     }
 
     private func show(_ place: String) {
@@ -141,10 +150,24 @@ final class Phone: NSObject, WKScriptMessageHandler {
         undo = nil
     }
 
-    private func unlock() {
+    /// This lock guards nothing, so it only stays shut when a person was turned down or cancelled. When iOS couldn't ask
+    /// at all it is asked once more, and then lets go, so nobody gets stuck here.
+    private func unlock(again: Bool = true) {
+        let refused: [LAError.Code] = [.authenticationFailed, .userCancel, .userFallback, .systemCancel, .appCancel, .biometryLockout]
         let context = LAContext()
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock") { ok, _ in
-            DispatchQueue.main.async { self.call(ok ? "unlocked" : "denied", []) }
+        asking = context
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock") { ok, error in
+            DispatchQueue.main.async {
+                let code = (error as NSError?)?.code ?? 0
+                SelfTest.note("asked \(ok) \(code)")
+                self.asking = nil
+                let couldNot = !ok && !refused.contains { $0.rawValue == code }
+                if couldNot && again {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.unlock(again: false) }
+                } else {
+                    self.call(ok || couldNot ? "unlocked" : "denied", [])
+                }
+            }
         }
     }
 
@@ -219,19 +242,48 @@ final class Phone: NSObject, WKScriptMessageHandler {
     }
 }
 
-/// `-selftest lock|control` prints whether the page and the phone can talk to each other. Used by the build.
+/// `-selftest lock|control|unlock` prints whether the page and the phone can talk to each other. Used by the build.
 enum SelfTest {
+    private static let place = UserDefaults.standard.string(forKey: "selftest")
+    private static var hasLeft = false
+
+    static func note(_ text: String) {
+        guard place != nil else { return }
+        if text == "left" { hasLeft = true }
+        print("SELFTEST", text)
+        fflush(stdout)
+    }
+
     static func run(_ phone: Phone) {
-        guard let place = UserDefaults.standard.string(forKey: "selftest") else { return }
+        guard let place else { return }
         phone.opened(URL(string: "ios6theme://\(place)")!)
         if UserDefaults.standard.bool(forKey: "charging") {
             phone.call("state", [["level": 0.64, "charging": true]])
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            let question = "JSON.stringify({page:location.pathname.split('/').pop(),size:[innerWidth,innerHeight],ratio:devicePixelRatio,control:document.querySelector('#control').classList.contains('on'),level:phone.level,brightness:phone.brightness,volume:phone.volume,time:document.querySelector('#time').textContent})"
-            phone.web.evaluateJavaScript(question) { answer, error in
-                print("SELFTEST", answer ?? "no answer: \(String(describing: error))")
-                fflush(stdout)
+            let question = """
+            const size = u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = u });
+            const walls = await Promise.all(['#lock', '#control'].map(s => size(getComputedStyle(document.querySelector(s)).backgroundImage.slice(5, -2))));
+            return JSON.stringify({ page: location.pathname.split('/').pop(), size: [innerWidth, innerHeight], ratio: devicePixelRatio, walls,
+              missing: [...document.images].filter(i => i.getAttribute('src') && !i.naturalWidth).length, control: document.querySelector('#control').classList.contains('on'),
+              level: phone.level, brightness: phone.brightness, volume: phone.volume, time: document.querySelector('#time').textContent });
+            """
+            phone.web.callAsyncJavaScript(question, arguments: [:], in: nil, in: .page) { result in
+                switch result {
+                case .success(let answer): note("\(answer)")
+                case .failure(let error): note("no answer: \(error)")
+                }
+                if place == "unlock" { phone.web.evaluateJavaScript("slide(end); busy = true; say('unlock'); null") }
+            }
+        }
+    }
+
+    /// Opened again after unlocking: it has to be locked.
+    static func back(_ phone: Phone) {
+        guard place != nil, hasLeft else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            phone.web.evaluateJavaScript("JSON.stringify([document.body.classList.contains('open'), busy, x, document.querySelector('#control').classList.contains('on')])") { answer, _ in
+                note("back \(answer ?? "no answer")")
             }
         }
     }
