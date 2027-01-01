@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
-    paths: [.github/workflows/ios6-widget-27.yml]
+    paths: [retro-theme/widget/**, retro-theme/touch-test/**, .github/workflows/ios6-widget-27.yml]
 concurrency:
   group: ios6-widget-27
   cancel-in-progress: true
@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [testLinks, testIDs, testItself]
+        test: [testLinks, testIDs, testItself, testShortcut]
     steps:
       - uses: actions/checkout@v4
       - name: Get ready

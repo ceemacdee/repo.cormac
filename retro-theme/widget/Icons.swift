@@ -7,14 +7,15 @@ import WidgetKit
     var body: some Widget { Page1(); Page2(); Page3(); Page4() }
 }
 
-struct Page1: Widget { var body: some WidgetConfiguration { page(1) } }
-struct Page2: Widget { var body: some WidgetConfiguration { page(2) } }
-struct Page3: Widget { var body: some WidgetConfiguration { page(3) } }
-struct Page4: Widget { var body: some WidgetConfiguration { page(4) } }
+struct Page1: Widget { var body: some WidgetConfiguration { page(1, "Page 1") } }
+struct Page2: Widget { var body: some WidgetConfiguration { page(2, "Page 2") } }
+struct Page3: Widget { var body: some WidgetConfiguration { page(3, "Page 3") } }
+struct Page4: Widget { var body: some WidgetConfiguration { page(4, "Page 4") } }
 
-func page(_ number: Int) -> some WidgetConfiguration {
+/// The name has to be plain text. Made from a number ("Page \(number)"), it stops the whole extension, and iOS then lists no widget.
+func page(_ number: Int, _ name: LocalizedStringKey) -> some WidgetConfiguration {
     StaticConfiguration(kind: "retro.page.\(number)", provider: Source(number: number)) { PageView(moment: $0) }
-        .configurationDisplayName("Page \(number)").description("24 iOS 6 icons. Put it on a page of its own.")
+        .configurationDisplayName(name).description("24 iOS 6 icons. Put it on a page of its own.")
         .supportedFamilies([.systemExtraLargePortrait]).contentMarginsDisabled().containerBackgroundRemovable(false)
 }
 

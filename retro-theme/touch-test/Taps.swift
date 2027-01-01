@@ -103,12 +103,14 @@ final class Taps: XCTestCase {
     }
 
     /// What is on the Home Screen now, from one look at it: asking each button whether it can be touched is slow, and can end the test.
-    func see(_ what: String) {
-        let names = home.debugDescription.split(separator: "\n").compactMap { line -> String? in
+    func see(_ what: String, in place: XCUIApplication? = nil) {
+        let names = (place ?? home).debugDescription.split(separator: "\n").compactMap { line -> String? in
             guard let from = line.range(of: "label: '"), let kind = line.split(separator: ",").first else { return nil }
             return kind.trimmingCharacters(in: .whitespaces) + " " + line[from.upperBound...].prefix(40)
         }
-        print("TAP     \(what): \(Array(NSOrderedSet(array: names)).prefix(45))"); photo(what)
+        let once = Array(NSOrderedSet(array: names).prefix(90))
+        for from in stride(from: 0, to: once.count, by: 15) { print("TAP     \(what): \(once[from..<min(from + 15, once.count)].map { "\($0)" })") }
+        photo(what)
     }
 
     /// The first thing on the screen whose label is, or starts with, one of these.
@@ -154,6 +156,39 @@ final class Taps: XCTestCase {
     func testLinks() { icons([("TMaps", "com.apple.Maps"), ("TFiles", "com.apple.DocumentsApp")]) }
     func testIDs() { icons([("TContacts", "com.apple.MobileAddressBook"), ("TReminders", "com.apple.reminders")]) }
     func testItself() { icons([("TCalendar", "com.apple.mobilecal"), ("TPhotos", "com.apple.mobileslideshow")]) }
+
+    /// Makes the automation of "After You Unlock" as a person would, and says what iOS calls everything on the way: the steps in
+    /// the setup screen come from this.
+    func testShortcut() {
+        app.launch(); sleep(5); answer()
+        let cuts = XCUIApplication(bundleIdentifier: "com.apple.shortcuts"); cuts.launch(); sleep(6)
+        func go(_ names: [String]) -> Bool {
+            for name in names {
+                for rule in ["label ==[c] %@", "label BEGINSWITH[c] %@", "label CONTAINS[c] %@"] {
+                    let all = cuts.descendants(matching: .any).matching(NSPredicate(format: rule, name)).allElementsBoundByIndex.prefix(6)
+                    guard let it = all.last(where: { $0.exists && $0.frame.height > 8 && cuts.frame.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }) else { continue }
+                    print("TAP     touches \(it.label) at \(it.frame)"); press(it); sleep(3); return true
+                }
+            }
+            print("TAP     none of \(names)"); return false
+        }
+        func find(_ words: String) {
+            let field = cuts.searchFields.firstMatch
+            if field.waitForExistence(timeout: 5) { press(field); sleep(1); field.typeText(words); sleep(3) } else { print("TAP     no search field") }
+        }
+        for _ in 1...3 where cuts.buttons["Continue"].exists || cuts.buttons["Get Started"].exists { _ = go(["Continue", "Get Started"]) }
+        see("library", in: cuts)
+        if cuts.buttons["Automation"].exists { _ = go(["Automation"]); see("automation", in: cuts) }
+        _ = go(["New Automation", "Create Shortcut", "New Shortcut", "Add", "plus"]); see("new", in: cuts)
+        find("notification"); see("searched", in: cuts)
+        _ = go(["When I get a notification", "When I receive a notification", "Notification"]); see("trigger", in: cuts)
+        _ = go(["Choose", "App"]); see("apps", in: cuts)
+        _ = go(["iOS 6"]); _ = go(["Done", "Add"]); see("chosen", in: cuts)
+        _ = go(["Next", "Search Actions", "Add Action"]); find("Open App"); see("actions", in: cuts)
+        _ = go(["Open App"]); see("openapp", in: cuts)
+        _ = go(["App"]); see("which", in: cuts)
+        _ = go(["iOS 6"]); _ = go(["Done"]); see("finished", in: cuts)
+    }
 
     func testSetup() {
         app.launch(); sleep(4)
