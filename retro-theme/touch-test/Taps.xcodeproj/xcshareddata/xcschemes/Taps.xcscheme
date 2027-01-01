@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8944A74F7CF187F3BA546A8F"
+               BlueprintIdentifier = "8ACEAF8D9EFC15468126F19E"
                BuildableName = "Retro.app"
                BlueprintName = "Retro"
                ReferencedContainer = "container:Taps.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8944A74F7CF187F3BA546A8F"
+            BlueprintIdentifier = "8ACEAF8D9EFC15468126F19E"
             BuildableName = "Retro.app"
             BlueprintName = "Retro"
             ReferencedContainer = "container:Taps.xcodeproj">
@@ -41,7 +41,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "811C3EDBCD60F2D3ABEE08EA"
+               BlueprintIdentifier = "B8DF6F63295ABD5EE0E3D95E"
                BuildableName = "Taps.xctest"
                BlueprintName = "Taps"
                ReferencedContainer = "container:Taps.xcodeproj">
@@ -63,7 +63,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8944A74F7CF187F3BA546A8F"
+            BlueprintIdentifier = "8ACEAF8D9EFC15468126F19E"
             BuildableName = "Retro.app"
             BlueprintName = "Retro"
             ReferencedContainer = "container:Taps.xcodeproj">
@@ -80,7 +80,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "8944A74F7CF187F3BA546A8F"
+            BlueprintIdentifier = "8ACEAF8D9EFC15468126F19E"
             BuildableName = "Retro.app"
             BlueprintName = "Retro"
             ReferencedContainer = "container:Taps.xcodeproj">
