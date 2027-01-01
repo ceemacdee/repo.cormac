@@ -1,4 +1,5 @@
 # Films what opening an app from an icon looks like on iOS 27, for each way an icon can do it.
+# The icons are put in place directly; the way through Safari and Settings is only used if that fails.
 name: iOS 6 icons on iOS 27
 on:
   workflow_dispatch:
