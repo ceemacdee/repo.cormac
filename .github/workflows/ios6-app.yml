@@ -1,5 +1,6 @@
 name: iOS 6 app
 on:
+  workflow_dispatch:
   push:
     branches: [claude/optimistic-heisenberg-xsmf55]
     paths: [retro-theme/app/**, '!retro-theme/app/built/**', '!retro-theme/app/README.md', '!retro-theme/app/ashell/**', retro-theme/widget/**, retro-theme/slide/**, .github/workflows/ios6-app.yml]
