@@ -289,14 +289,26 @@ final class Taps: XCTestCase {
         }
         go(["Customize", "Customise"], "4-customize"); go(["Remove Flashlight", "Remove Torch"], "5-minus"); go(["Add Quick Action"], "6-plus")
         let gallery = [home, XCUIApplication(bundleIdentifier: "com.apple.PosterBoard")]
-        if let find = gallery.map({ $0.searchFields.firstMatch }).first(where: { $0.waitForExistence(timeout: 5) }) { find.tap(); sleep(1); find.typeText("iOS 6"); sleep(4); photo("7-search"); names("7-search") }
-        go(["Slide to Unlock"], "8-chosen"); go(["Done"], "9-done")
+        func find(_ words: String, _ step: String) {
+            guard let box = gallery.map({ $0.searchFields.firstMatch }).first(where: { $0.waitForExistence(timeout: 5) }) else { return print("SEEN \(step): nowhere to search") }
+            box.tap(); sleep(1); box.typeText(words); sleep(20); photo(step)
+        }
+        find("iOS 6", "7-search"); go(["Slide to Unlock"], "8-chosen")
+        // One of Apple's own next to it, to know whether the simulator answers to holding these at all.
+        go(["Add Quick Action"], "9-plus"); find("Dark Mode", "9-search"); go(["Dark Mode"], "9-chosen"); go(["Done"], "9-done")
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); sleep(3)
         XCUIDevice.shared.perform(lock); sleep(3); XCUIDevice.shared.perform(lock); sleep(3); photo("10-locked"); names("10-locked")
-        let arrow = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'slide'")).firstMatch
-        print("SEEN the arrow on the Lock Screen: \(arrow.exists ? "yes \(arrow.frame)" : "no")")
-        if arrow.exists { arrow.press(forDuration: 1.5) } else { home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 71, dy: home.frame.height - 79)).press(forDuration: 1.5) }
-        for n in 1...3 { sleep(2); photo("11-pressed-\(n)"); print("SEEN \(n * 2) s after: app state \(app.state.rawValue), slide \(XCUIApplication(bundleIdentifier: "retro.theme.ios6.slide").state.rawValue)"); answer() }
+        func orb(_ kind: String) -> XCUIElement { home.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'orb' AND identifier CONTAINS[c] %@", kind)).firstMatch }
+        func wake() { XCUIDevice.shared.perform(lock); sleep(2); if !orb("slide").exists || !orb("slide").isHittable { XCUIDevice.shared.perform(lock); sleep(2) } }
+        for (kind, name) in [("appearance", "Apple's"), ("slide", "the arrow")] {
+            for hold in [0.6, 1.5] {
+                wake(); let it = orb(kind)
+                guard it.waitForExistence(timeout: 5) else { print("SEEN \(name): not there"); continue }
+                print("SEEN \(name) before: label '\(it.label)' value '\(it.value ?? "")' at \(it.frame)")
+                it.press(forDuration: hold); sleep(1); photo("\(kind)-\(hold)-1s"); sleep(3); photo("\(kind)-\(hold)-4s")
+                print("SEEN \(name) held \(hold) s: label '\(it.exists ? it.label : "gone")' value '\(it.exists ? "\(it.value ?? "")" : "")', app state \(app.state.rawValue)")
+            }
+        }
         let from = home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 66, dy: home.frame.height - 93))
         from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 240, dy: 0))); sleep(4); photo("12-slid"); print("SEEN app state \(app.state.rawValue)")
     }
