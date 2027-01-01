@@ -123,7 +123,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             tell("Copied")
         case "paste": tell(Home.shared.fromClaude(UIPasteboard.general.string))
         case "undo": tell(Home.shared.undo() ? "Undone" : "Nothing to undo")
-        case "wallpaper": Wallpaper.save(part("wallpaper.png")) { tell($0 ? "Saved" : "Not allowed") }
+        case "wallpaper", "lock": Wallpaper.save(part(what + ".png")) { tell($0 ? "Saved" : "Not allowed") }
         case "nudge": stay.askToNudge { tell($0 ? "On" : "Off") }
         case "done":
             UserDefaults.standard.set(true, forKey: "isSetUp")

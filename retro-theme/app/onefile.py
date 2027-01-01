@@ -1,17 +1,17 @@
-"""python3 onefile.py <built.ipa> <private folder> <widget folder> <wallpaper.png> <out.ipa>: puts the private pictures into the built
+"""python3 onefile.py <built.ipa> <private folder> <widget folder> <wallpaper.png> <lock screen.png> <out.ipa>: puts the private pictures into the built
 app, so there is one thing to install.
 
 <private folder> has AppIcon60x60@2x.png, @3x.png and art/. <widget folder> is what homescreen.py made."""
 import json, os, plistlib, sys, zipfile
 
-built, private, widget, wallpaper, out = sys.argv[1:6]
+built, private, widget, wallpaper, lock, out = sys.argv[1:7]
 APP = "Payload/Retro.app/"
 WIDGET = APP + "PlugIns/RetroIcons.appex/"
 read = lambda *p: open(os.path.join(*p), "rb").read()
 
 files = {APP + name: read(private, name) for name in ("AppIcon60x60@2x.png", "AppIcon60x60@3x.png")}
 files.update({APP + "web/art/" + name: read(private, "art", name) for name in sorted(os.listdir(os.path.join(private, "art")))})
-files[APP + "setup/wallpaper.png"] = read(wallpaper)
+files[APP + "setup/wallpaper.png"], files[APP + "setup/lock.png"] = read(wallpaper), read(lock)
 files[WIDGET + "layout.json"] = read(widget, "layout.json")
 files.update({WIDGET + "icons/" + name: read(widget, "icons", name) for name in sorted(os.listdir(os.path.join(widget, "icons")))})
 

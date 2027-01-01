@@ -144,7 +144,7 @@ final class Taps: XCTestCase {
 
     func testSetup() {
         app.launch(); sleep(4)
-        for name in ["Save to Photos", "Show the iOS 6 Lock Screen", "Copy for Claude", "Undo the Last Change", "Done"] {
+        for name in ["Save the Lock Screen", "Save the Home Screen", "Show the iOS 6 Lock Screen", "Copy for Claude", "Undo the Last Change", "Done"] {
             let button = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
             guard button.waitForExistence(timeout: 8) else { print("TAP MISSING \(name)"); XCTFail(name); continue }
             button.tap(); check(name)
