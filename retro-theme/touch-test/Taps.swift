@@ -73,6 +73,47 @@ final class Taps: XCTestCase {
         app.activate(); sleep(2); check("back from Safari")
     }
 
+    /// Installs the six icons of clips.py the way a person does, then touches each. The film of it shows what every way looks like.
+    func testWays() {
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        app.launch(); sleep(4); answer(); XCUIDevice.shared.press(.home); sleep(2)
+        var asked = false
+        for _ in 1...4 where !asked {
+            XCUIDevice.shared.system.open(URL(string: "http://127.0.0.1:8123/clips.mobileconfig")!)
+            asked = safari.buttons["Allow"].firstMatch.waitForExistence(timeout: 20)
+        }
+        print("TAP \(asked ? "ok   " : "MISSING") Safari asks"); XCTAssert(asked)
+        safari.buttons["Allow"].firstMatch.tap(); sleep(3); photo("allowed")
+        settings.launch(); sleep(3)
+        let row = settings.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Profile Downloaded'")).firstMatch
+        if row.waitForExistence(timeout: 8) { row.tap() } else {
+            settings.staticTexts["General"].firstMatch.tap(); sleep(2); settings.swipeUp(); sleep(1)
+            settings.staticTexts["VPN & Device Management"].firstMatch.tap(); sleep(2); settings.staticTexts["Six ways"].firstMatch.tap()
+        }
+        sleep(3); photo("profile")
+        for n in 1...5 {
+            if settings.buttons["Done"].exists { settings.buttons["Done"].firstMatch.tap(); print("TAP ok    installed"); break }
+            let all = settings.buttons.matching(identifier: "Install").allElementsBoundByIndex + home.buttons.matching(identifier: "Install").allElementsBoundByIndex
+            if let last = all.last(where: { $0.isHittable }) { last.tap() } else { print("TAP     buttons: \(settings.buttons.allElementsBoundByIndex.map { $0.label })") }
+            sleep(3); photo("install\(n)")
+        }
+        let opens = ["IdWeb": "com.apple.MobileAddressBook", "IdPlain": "com.apple.DocumentsApp", "IdNone": "com.apple.reminders", "Link": "com.apple.Preferences", "LinkPlain": "com.apple.Maps", "Through": "com.apple.mobilecal"]
+        for name in ["IdWeb", "IdPlain", "IdNone", "Link", "LinkPlain", "Through"] {
+            let wanted = XCUIApplication(bundleIdentifier: opens[name]!); wanted.terminate()
+            XCUIDevice.shared.press(.home); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
+            let icon = home.icons[name].firstMatch
+            for _ in 0..<6 where !(icon.exists && icon.isHittable) { home.swipeLeft(); sleep(1) }
+            guard icon.exists, icon.isHittable else { print("TAP MISSING icon \(name)"); photo("no\(name)"); continue }
+            if name == "IdWeb" { photo("icons") }
+            let spot = icon.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            print("TOUCH \(name) \(Date().timeIntervalSince1970)"); spot.tap(); sleep(6)
+            let front = ["com.apple.mobilesafari", "com.apple.webapp", "retro.theme.ios6", opens[name]!].filter { XCUIApplication(bundleIdentifier: $0).state == .runningForeground }
+            let question = home.alerts.firstMatch.exists ? home.alerts.firstMatch.label : "none"
+            print("TAP \(front.contains(opens[name]!) ? "ok   " : "WRONG") \(name): in front \(front), question: \(question)"); photo("after\(name)")
+            if question != "none" { answer(); sleep(2) }
+        }
+    }
+
     func testSetup() {
         app.launch(); sleep(4)
         for name in ["Save to Photos", "Show the iOS 6 Lock Screen", "Install the Icons", "Done"] {
