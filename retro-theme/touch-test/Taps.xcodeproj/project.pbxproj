@@ -1,0 +1,417 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1ED5A209BDA24809E6842013 /* web in Resources */ = {isa = PBXBuildFile; fileRef = 656DA34CB8FDF423EE4FE559 /* web */; };
+		26837001BCB0C0A3FC7F0CD6 /* setup in Resources */ = {isa = PBXBuildFile; fileRef = E680BB52279F9FB75176F02D /* setup */; };
+		A86123DC876213502CB7287A /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03ED2D32796F38945B17B272 /* App.swift */; };
+		BC68EC16D614157849FAFD91 /* Taps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A74177CA7610BCF16D0D488 /* Taps.swift */; };
+		C33C007B54882C4DB7334136 /* Setup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96807E82DA0158B8E3673BAB /* Setup.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B1C64CB3D791BD0230A75201 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0FDA2813B0FC2EE038DC0413 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 66F2E818853D3126EBCA3239;
+			remoteInfo = Retro;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		03ED2D32796F38945B17B272 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = App.swift; path = ../app/App.swift; sourceTree = "<group>"; };
+		656DA34CB8FDF423EE4FE559 /* web */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = web; path = parts/web; sourceTree = "<group>"; };
+		6A74177CA7610BCF16D0D488 /* Taps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Taps.swift; path = ../app/test/taps/Taps.swift; sourceTree = "<group>"; };
+		8592E685C9A994BC557C3529 /* Retro.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Retro.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		96807E82DA0158B8E3673BAB /* Setup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Setup.swift; path = ../app/Setup.swift; sourceTree = "<group>"; };
+		E680BB52279F9FB75176F02D /* setup */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = setup; path = parts/setup; sourceTree = "<group>"; };
+		FE877F67F8F597643CF4F108 /* Taps.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Taps.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0374CED9B2C00F4FE2D65AC7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		57A4233B2EF628453E44D6E3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6AF1670A05E8DCE102023F5E = {
+			isa = PBXGroup;
+			children = (
+				F72EC64A1782EFF99007DBD0 /* Products */,
+				FEB608FF7C8DAB5FD26E1BD2 /* Frameworks */,
+				03ED2D32796F38945B17B272 /* App.swift */,
+				96807E82DA0158B8E3673BAB /* Setup.swift */,
+				6A74177CA7610BCF16D0D488 /* Taps.swift */,
+				656DA34CB8FDF423EE4FE559 /* web */,
+				E680BB52279F9FB75176F02D /* setup */,
+			);
+			sourceTree = "<group>";
+		};
+		F72EC64A1782EFF99007DBD0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8592E685C9A994BC557C3529 /* Retro.app */,
+				FE877F67F8F597643CF4F108 /* Taps.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FEB608FF7C8DAB5FD26E1BD2 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		66F2E818853D3126EBCA3239 /* Retro */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2D4F1498C5400498EFF18135 /* Build configuration list for PBXNativeTarget "Retro" */;
+			buildPhases = (
+				C5318765C8C6F6A8447B8BDD /* Sources */,
+				0374CED9B2C00F4FE2D65AC7 /* Frameworks */,
+				9843DDBC0F1EBEE8658BEFC7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Retro;
+			productName = Retro;
+			productReference = 8592E685C9A994BC557C3529 /* Retro.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D027FD3993005D5BC62D4EA8 /* Taps */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B89833A767F54F6E1E0ABE9D /* Build configuration list for PBXNativeTarget "Taps" */;
+			buildPhases = (
+				EC55FE69F59FCE33D3F781AA /* Sources */,
+				57A4233B2EF628453E44D6E3 /* Frameworks */,
+				CEB231C9E3FD1F76B61B70B5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				73FA2A3D9F74751D16D05FB2 /* PBXTargetDependency */,
+			);
+			name = Taps;
+			productName = Taps;
+			productReference = FE877F67F8F597643CF4F108 /* Taps.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0FDA2813B0FC2EE038DC0413 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 3A3211498CC639C30227E994 /* Build configuration list for PBXProject "Taps" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 6AF1670A05E8DCE102023F5E;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = F72EC64A1782EFF99007DBD0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				66F2E818853D3126EBCA3239 /* Retro */,
+				D027FD3993005D5BC62D4EA8 /* Taps */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		9843DDBC0F1EBEE8658BEFC7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1ED5A209BDA24809E6842013 /* web in Resources */,
+				26837001BCB0C0A3FC7F0CD6 /* setup in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CEB231C9E3FD1F76B61B70B5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C5318765C8C6F6A8447B8BDD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A86123DC876213502CB7287A /* App.swift in Sources */,
+				C33C007B54882C4DB7334136 /* Setup.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EC55FE69F59FCE33D3F781AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC68EC16D614157849FAFD91 /* Taps.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		73FA2A3D9F74751D16D05FB2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Retro;
+			target = 66F2E818853D3126EBCA3239 /* Retro */;
+			targetProxy = B1C64CB3D791BD0230A75201 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		404AC23377A78D78D198A96D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		413049E6FE688FA71C6DF744 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = parts/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6;
+				PRODUCT_NAME = Retro;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5A36BB145B1B68F1D28AB11B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.taps;
+				PRODUCT_NAME = Taps;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Retro;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C26B2DFAB5B6E4F9E26520F3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = parts/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.ios6;
+				PRODUCT_NAME = Retro;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C2FEB8338A83F0561F93F97D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = retro.theme.taps;
+				PRODUCT_NAME = Taps;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Retro;
+			};
+			name = Debug;
+		};
+		D117FA71105F8DEDB0D79F17 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2D4F1498C5400498EFF18135 /* Build configuration list for PBXNativeTarget "Retro" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C26B2DFAB5B6E4F9E26520F3 /* Release */,
+				413049E6FE688FA71C6DF744 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3A3211498CC639C30227E994 /* Build configuration list for PBXProject "Taps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D117FA71105F8DEDB0D79F17 /* Debug */,
+				404AC23377A78D78D198A96D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B89833A767F54F6E1E0ABE9D /* Build configuration list for PBXNativeTarget "Taps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A36BB145B1B68F1D28AB11B /* Release */,
+				C2FEB8338A83F0561F93F97D /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0FDA2813B0FC2EE038DC0413 /* Project object */;
+}
