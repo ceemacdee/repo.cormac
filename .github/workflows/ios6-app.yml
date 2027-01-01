@@ -34,7 +34,11 @@ jobs:
           git push origin HEAD:claude/optimistic-heisenberg-xsmf55
   simulator:
     runs-on: macos-26
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [unlock, stay]
     steps:
       - uses: actions/checkout@v4
       - name: Build it for the simulator
@@ -49,6 +53,8 @@ jobs:
           python3 ashell/test/colours.py "$sim/web/art"
           wait
       - name: Try it
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -uo pipefail
           id=$(cat "$RUNNER_TEMP/id"); T=$RUNNER_TEMP; mkdir -p "$T/shots"; bad=0
@@ -61,8 +67,9 @@ jobs:
           sqlite3 "$db" "REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags) VALUES ('kTCCServiceFaceID','retro.theme.ios6',0,2,2,1,0)" || sqlite3 "$db" '.schema access' || true
           say() { if [ "$2" = 0 ]; then echo "TEST ok   $1"; else echo "TEST FAIL $1"; bad=1; fi; }
           until_() { for i in $(seq "$1"); do grep -q "$2" "$3" && return 0; sleep .5; done; return 1; }
-          start() { : > "$T/$1.txt"; (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest "$1" -charging YES > "$T/$1.txt" 2>&1 &); until_ 80 'SELFTEST {' "$T/$1.txt"; }
+          start() { : > "$T/$1.txt"; (xcrun simctl launch --console-pty --terminate-running-process "$id" retro.theme.ios6 -selftest "$1" -charging YES "${@:2}" > "$T/$1.txt" 2>&1 &); until_ 80 'SELFTEST {' "$T/$1.txt"; }
           shot() { xcrun simctl io "$id" screenshot "$T/shots/$1.png" > /dev/null 2>&1; }
+          if [ $PART = unlock ]; then
           for place in lock control; do
             start $place; say "$place: the page answers" $?; shot $place
             grep -q '"walls":\[39,39\],"missing":0' "$T/$place.txt"; say "$place: the pictures load" $?
@@ -76,12 +83,21 @@ jobs:
           xcrun simctl launch "$id" retro.theme.ios6 > /dev/null
           until_ 30 'SELFTEST back \[false,false,0,false\]' "$T/unlock.txt"; say "opened again, and locked again" $?
           shot again
-          grep -h SELFTEST "$T"/{lock,control,unlock}.txt | tr -d '\r'
+          else
+          # Behind the Home Screen for 40 seconds: first as iOS would have it, then kept open.
+          pid() { xcrun simctl spawn "$id" launchctl list | awk '/retro.theme.ios6/{print $1}'; }
+          start stay -nostay YES; sleep 40; echo "left to iOS, it ran for $(grep -c 'beat .* behind' "$T/stay.txt") of 40 seconds"
+          start stay; sleep 3; one=$(pid); sleep 37; n=$(grep -c 'beat .* behind' "$T/stay.txt"); echo "kept open, it ran for $n of 40 seconds, process $one then $(pid)"
+          [ "$n" -ge 34 ] && [ -n "$one" ] && [ "$one" = "$(pid)" ]; say "still running behind the Home Screen" $?
+          start power; sleep 20; shot power; n=$(grep -c 'beat .* behind' "$T/power.txt"); echo "power button: ran for $n seconds behind the Lock Screen"
+          xcrun simctl launch "$id" retro.theme.ios6 > /dev/null; sleep 3; shot woken
+          fi
+          grep -hE 'SELFTEST|rror' "$T"/*.txt | grep -v beat | tr -d '\r'
           ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i retro | head -3 || true
-          for s in lock control unlock after again; do sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
+          for s in lock control unlock after again power woken; do [ -f "$T/shots/$s.png" ] || continue; sips -Z 560 -s format jpeg -s formatOptions 45 "$T/shots/$s.png" --out "$T/$s.jpg" > /dev/null; base64 -i "$T/$s.jpg" | tr -d '\n' | fold -w 3000 | sed "s/^/IMG $s /"; echo; done
           [ $bad = 0 ] && echo "TEST DONE PASS" || { echo "TEST DONE FAILED"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.part }}
           path: ${{ runner.temp }}/shots/*.png

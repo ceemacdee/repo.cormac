@@ -20,7 +20,7 @@ Music buttons need the shortcuts `Play Pause`, `Next Song` and `Previous Song` t
 
 - iOS does not let any app replace the real Lock Screen or Control Centre. This is a second lock screen and a
   second control centre that open like an app.
-- **Slide to unlock** asks for Face ID, then goes to the Home Screen.
+- **Slide to unlock** asks for Face ID, then goes to the Home Screen. It guards nothing: if iOS can't ask at all, twice, it opens.
 - **The battery** appears on the lock screen while the iPhone charges.
 - **Work directly:** brightness, volume, torch, AirPlay, screen mirroring, play, pause and skip in Apple Music, timer,
   alarm, calculator, camera.

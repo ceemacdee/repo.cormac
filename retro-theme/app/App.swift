@@ -4,6 +4,7 @@ import AVKit
 import LocalAuthentication
 import MediaPlayer
 import SwiftUI
+import UserNotifications
 import WebKit
 
 @main
@@ -22,7 +23,7 @@ struct RetroApp: App {
         .onChange(of: phase) { now in
             switch now {
             case .background: phone.left()
-            case .active: phone.update(); SelfTest.back(phone)
+            case .active: phone.stay.start(); phone.update(); SelfTest.back(phone)
             default: break
             }
         }
@@ -55,6 +56,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     let volumeView = MPVolumeView()
     let routeView = AVRoutePickerView()
     let web: WKWebView
+    let stay = StayOpen()
 
     private let music = MPMusicPlayerController.systemMusicPlayer
     private var volumeWatch: NSKeyValueObservation?
@@ -83,8 +85,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         }
 
         UIDevice.current.isBatteryMonitoringEnabled = true
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
-        try? AVAudioSession.sharedInstance().setActive(true)
+        stay.start()
         volumeWatch = AVAudioSession.sharedInstance().observe(\.outputVolume) { [weak self] _, _ in
             DispatchQueue.main.async { self?.update() }
         }
@@ -108,6 +109,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             ready = true
             update()
             show(wanted)
+            stay.askToNudge()
             SelfTest.run(self)
         case "unlock": unlock()
         case "home": goHome()
@@ -134,6 +136,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     func left() {
         wanted = "lock"
         show("lock")
+        stay.start()
         SelfTest.note("left")
     }
 
@@ -242,10 +245,110 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     }
 }
 
-/// `-selftest lock|control|unlock` prints whether the page and the phone can talk to each other. Used by the build.
+/// Keeps the app running behind the real Lock Screen and the Home Screen until the iPhone restarts or the app is swiped
+/// away. iOS only leaves an app running while it plays sound, so this plays silence, mixed under everything else.
+final class StayOpen: NSObject {
+    private var player: AVAudioPlayer?
+    private var locked = false
+    private var stateToken: Int32 = -1
+
+    override init() {
+        super.init()
+        let center = NotificationCenter.default
+        for name in [AVAudioSession.interruptionNotification, AVAudioSession.routeChangeNotification] {
+            center.addObserver(self, selector: #selector(start), name: name, object: nil)
+        }
+        center.addObserver(self, selector: #selector(soundRestarted), name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
+        center.addObserver(self, selector: #selector(phoneLocked), name: UIApplication.protectedDataWillBecomeUnavailableNotification, object: nil)
+        center.addObserver(self, selector: #selector(phoneUnlocked), name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        watchLock()
+    }
+
+    @objc func start() {
+        guard !UserDefaults.standard.bool(forKey: "nostay") else { return }
+        DispatchQueue.main.async {
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, options: .mixWithOthers)
+            try? session.setActive(true)
+            if self.player == nil {
+                self.player = try? AVAudioPlayer(data: Self.silence)
+                self.player?.numberOfLoops = -1
+            }
+            if self.player?.isPlaying != true { self.player?.play() }
+        }
+    }
+
+    @objc private func soundRestarted() {
+        player = nil
+        start()
+    }
+
+    /// Ten silent seconds as a WAV file: 8,000 samples a second, one channel, 16 bits.
+    private static let silence: Data = {
+        let bytes: UInt32 = 160_000
+        var file = Data("RIFF".utf8)
+        func add<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { file.append(contentsOf: $0) } }
+        add(36 + bytes); file.append(contentsOf: "WAVEfmt ".utf8); add(UInt32(16)); add(UInt16(1)); add(UInt16(1))
+        add(UInt32(8_000)); add(UInt32(16_000)); add(UInt16(2)); add(UInt16(16)); file.append(contentsOf: "data".utf8); add(bytes)
+        file.append(Data(count: Int(bytes)))
+        return file
+    }()
+
+    // MARK: after the real unlock
+
+    /// No app may open itself. But it may send a notification, and in iOS 27 a Shortcuts automation can answer one by
+    /// opening the app. Without the automation, tapping the notification does the same.
+    func askToNudge() {
+        guard !SelfTest.isOn else { return }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
+    }
+
+    @objc private func phoneLocked() { locked = true }
+
+    @objc private func phoneUnlocked() {
+        guard locked else { return }
+        locked = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            SelfTest.note("unlocked, in front: \(UIApplication.shared.applicationState == .active)")
+            guard UIApplication.shared.applicationState != .active else { return }
+            let content = UNMutableNotificationContent()
+            content.title = "iOS 6"
+            content.body = "slide to unlock"
+            let center = UNUserNotificationCenter.current()
+            center.add(UNNotificationRequest(identifier: "unlocked", content: content, trigger: nil))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { center.removeDeliveredNotifications(withIdentifiers: ["unlocked"]) }
+        }
+    }
+
+    /// The two notifications above come about ten seconds after locking. This one comes at once, where iOS still sends it.
+    private func watchLock() {
+        typealias Register = @convention(c) (UnsafePointer<CChar>, UnsafeMutablePointer<Int32>) -> UInt32
+        let name = "com.apple.springboard.lockstate"
+        guard let found = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "notify_register_check") else { return }
+        guard unsafeBitCast(found, to: Register.self)(name, &stateToken) == 0 else { return }
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), Unmanaged.passUnretained(self).toOpaque(), { _, me, _, _, _ in
+            guard let me else { return }
+            let stay = Unmanaged<StayOpen>.fromOpaque(me).takeUnretainedValue()
+            DispatchQueue.main.async { stay.lockChanged() }
+        }, name as CFString, nil, .deliverImmediately)
+    }
+
+    private func lockChanged() {
+        typealias State = @convention(c) (Int32, UnsafeMutablePointer<UInt64>) -> UInt32
+        var state: UInt64 = 0
+        guard let found = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "notify_get_state"),
+              unsafeBitCast(found, to: State.self)(stateToken, &state) == 0 else { return }
+        SelfTest.note("lock state \(state)")
+        if state == 0 { phoneUnlocked() } else { phoneLocked() }
+    }
+}
+
+/// `-selftest lock|control|unlock|stay|power` prints whether the page and the phone can talk to each other. Used by the build.
 enum SelfTest {
     private static let place = UserDefaults.standard.string(forKey: "selftest")
     private static var hasLeft = false
+    private static var beats = 0
+    static var isOn: Bool { place != nil }
 
     static func note(_ text: String) {
         guard place != nil else { return }
@@ -274,8 +377,25 @@ enum SelfTest {
                 case .failure(let error): note("no answer: \(error)")
                 }
                 if place == "unlock" { phone.web.evaluateJavaScript("slide(end); busy = true; say('unlock'); null") }
+                if place == "stay" || place == "power" { beat() }
+                if place == "stay" { phone.web.evaluateJavaScript("say('home'); null") }
+                if place == "power" { pressPower() }
             }
         }
+    }
+
+    /// Counts the seconds the app is really running; the count stops if iOS puts it to sleep.
+    private static func beat() {
+        beats += 1
+        note("beat \(beats) \(UIApplication.shared.applicationState == .background ? "behind" : "in front")")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { beat() }
+    }
+
+    private static func pressPower() {
+        typealias Press = @convention(c) () -> Void
+        guard let services = dlopen("/System/Library/PrivateFrameworks/GraphicsServices.framework/GraphicsServices", RTLD_NOW),
+              let found = dlsym(services, "GSEventLockDevice") else { return note("no power button here") }
+        unsafeBitCast(found, to: Press.self)()
     }
 
     /// Opened again after unlocking: it has to be locked.
