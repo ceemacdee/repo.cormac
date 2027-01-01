@@ -162,7 +162,7 @@ class Phone:
     def run(self):
         for again in range(40):
             try:
-                self.o.main(self._present)
+                self.o.main(self._present, 20)          # a-Shell itself may still be starting
                 break
             except Busy as e:
                 if again == 39:
@@ -173,7 +173,7 @@ class Phone:
             while not self.back:
                 self._step()
         finally:
-            self.o.main(self._close)
+            self.o.main(self._close, 10)
             log("closed")
 
     def _step(self):
