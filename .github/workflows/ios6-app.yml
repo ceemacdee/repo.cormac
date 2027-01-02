@@ -58,7 +58,7 @@ jobs:
           echo "$id" > "$RUNNER_TEMP/id"
           (xcrun simctl boot "$id" || true) &
           sim=$RUNNER_TEMP/sim/Retro.app; mkdir -p "$sim/web"
-          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios18.0-simulator App.swift Setup.swift Home.swift ../widget/Layout.swift ../slide/Intent.swift ../slide/Screen.swift -o "$sim/Retro"
+          xcrun -sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target arm64-apple-ios18.0-simulator App.swift Setup.swift Home.swift ../widget/Layout.swift ../slide/Intent.swift ../slide/Live.swift ../slide/Screen.swift -o "$sim/Retro"
           sed 's/iPhoneOS/iPhoneSimulator/; s/<string>iphoneos</<string>iphonesimulator</' Info.plist > "$sim/Info.plist"; cp index.html setup.html home.html "$sim/web/"
           python3 ashell/test/colours.py "$sim/web/art"; python3 test/setup.py "$sim/setup" "$RUNNER_TEMP/widget"
           wait

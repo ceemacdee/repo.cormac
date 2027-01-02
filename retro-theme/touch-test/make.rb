@@ -13,7 +13,8 @@ inside = app.new_copy_files_build_phase('Embed the widget')
 inside.symbol_dst_subfolder_spec = :plug_ins
 inside.add_file_reference(icons.product_reference, true)
 intent, screen = %w[Intent Screen].map { |f| project.main_group.new_file("../slide/#{f}.swift") }
-icons.add_file_references([project.main_group.new_file('../widget/Icons.swift'), shared, intent])
+live = project.main_group.new_file('../slide/Live.swift')
+icons.add_file_references([project.main_group.new_file('../widget/Icons.swift'), project.main_group.new_file('../widget/Live.swift'), shared, intent, live])
 # The lock screen on the locked iPhone. It is the newer kind of extension, which has a folder of its own in the app.
 slide = project.new_target(:app_extension, 'RetroSlide', :ios, '18.0', nil, :swift)
 slide.product_type = 'com.apple.product-type.extensionkit-extension'
@@ -32,7 +33,7 @@ slide.resources_build_phase.add_file_reference(art)
   file.last_known_file_type = type
   icons.resources_build_phase.add_file_reference(file)
 end
-app.add_file_references(%w[../app/App.swift ../app/Setup.swift ../app/Home.swift].map { |f| project.main_group.new_file(f) } + [shared, intent, screen])
+app.add_file_references(%w[../app/App.swift ../app/Setup.swift ../app/Home.swift].map { |f| project.main_group.new_file(f) } + [shared, intent, screen, live])
 taps.add_file_references([project.main_group.new_file('Taps.swift'), shared])
 %w[parts/web parts/setup].each do |folder|
   file = project.main_group.new_file(folder)

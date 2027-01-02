@@ -1,10 +1,12 @@
 // The iPhone side of the iOS 6 lock screen and control centre. The screens themselves are web/index.html.
+import ActivityKit
 import AVFoundation
 import AVKit
 import LocalAuthentication
 import LockedCameraCapture
 import MediaPlayer
 import SwiftUI
+import UserNotifications
 import WebKit
 import WidgetKit
 
@@ -29,7 +31,7 @@ struct RetroApp: App {
         .onChange(of: phase) { now in
             switch now {
             case .background: arrow.hide(); Phone.shared.left()
-            case .active: arrow.seen = arrow.up; ControlCenter.shared.reloadAllControls(); Phone.shared.stay.start(); // iOS waits a day before it draws a button again that once took too long
+            case .active: Trial.start(); arrow.seen = arrow.up; ControlCenter.shared.reloadAllControls(); Phone.shared.stay.start(); // iOS waits a day before it draws a button again that once took too long
                  Home.shared.start(); Phone.shared.update(); Phone.shared.goOn(); SelfTest.back(Phone.shared)
             default: break
             }
@@ -61,6 +63,25 @@ struct RetroApp: App {
             DispatchQueue.main.asyncAfter(deadline: .now() + wait) { if UIApplication.shared.applicationState == .active { Phone.shared.goHome() } }
         }
         return true
+    }
+}
+
+/// `-trial live` and `-trial note` put a slider on the Lock Screen in two ways, to see what iOS does when it is swiped.
+enum Trial {
+    private static var done = false
+    static func start() {
+        guard !done, let kind = UserDefaults.standard.string(forKey: "trial") else { return }
+        done = true
+        if kind == "live" {
+            do { let it = try Activity.request(attributes: LockSlider(), content: .init(state: .init(), staleDate: nil)); NSLog("RETROSLIDE live \(it.id)") }
+            catch { NSLog("RETROSLIDE live didn't start: \(error)") }
+        } else {
+            let center = UNUserNotificationCenter.current(), words = UNMutableNotificationContent()
+            words.title = "slide to unlock"; words.body = "iOS 6"; words.interruptionLevel = .timeSensitive
+            center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+                center.add(UNNotificationRequest(identifier: "slide", content: words, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 40, repeats: false))) { NSLog("RETROSLIDE note \(ok) \(String(describing: $0))") }
+            }
+        }
     }
 }
 
@@ -229,6 +250,7 @@ final class Phone: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.web.isHidden = false }
             return Opener.open(items ?? [])
         }
+        if url.host == "slid" { return slid() }
         undo = items?.first { $0.name == "undo" }?.value
         show(url.host == "control" ? "control" : "lock")
     }

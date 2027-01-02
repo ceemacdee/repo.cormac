@@ -5,7 +5,7 @@ import SwiftUI
 import WidgetKit
 
 @main struct Widgets: WidgetBundle {
-    var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton() }
+    var body: some Widget { Page1(); Page2(); Page3(); Page4(); SlideButton(); LiveSlider() }
 }
 
 struct Page1: Widget { var body: some WidgetConfiguration { page(1, "Page 1") } }

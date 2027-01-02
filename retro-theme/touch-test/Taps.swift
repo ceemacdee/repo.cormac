@@ -333,6 +333,33 @@ final class Taps: XCTestCase {
         print("TAP \(when), slide: \(there ? "ok" : "WRONG") (after \(tries) s, \(states()))"); XCTAssert(there, when)
     }
 
+    /// Something on iOS's own Lock Screen that looks like the slider: does a swipe to the right open it?
+    func testLive() { swiped("live") }
+    func testNote() { swiped("note") }
+    private func swiped(_ kind: String) {
+        let lock = NSSelectorFromString("pressLockButton")
+        func place() -> XCUIElement { home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'slide to unlock'")).firstMatch }
+        func tree(_ step: String) {
+            func all(_ it: XCUIElementSnapshot) -> [XCUIElementSnapshot] { [it] + it.children.flatMap(all) }
+            let parts = (try? home.snapshot()).map(all)?.filter { !$0.label.isEmpty || !$0.identifier.isEmpty } ?? []
+            print("SEEN \(kind) \(step): " + parts.prefix(60).map { "\($0.label.prefix(40))|\($0.identifier.prefix(40))@\(Int($0.frame.minX)),\(Int($0.frame.minY)),\(Int($0.frame.width))x\(Int($0.frame.height))" }.joined(separator: "; "))
+        }
+        for (step, seconds, speed) in [("quick", 0.0, 1800.0), ("slow", 0.1, 350.0), ("half", 0.0, 1800.0), ("tap", 0.0, 0.0)] {
+            app.launchArguments = ["-trial", kind, "-isSetUp", "YES"]
+            app.launch(); for _ in 0..<5 { sleep(2); answer() }
+            XCUIDevice.shared.perform(lock); sleep(kind == "note" ? 40 : 4); XCUIDevice.shared.perform(lock); sleep(3); answer(); sleep(1)
+            photo("\(step)-locked"); if step == "quick" { tree("locked") }
+            let it = place()
+            guard it.waitForExistence(timeout: 10) else { print("TAP \(kind), \(step): nothing on the Lock Screen"); continue }
+            let y = it.frame.midY, edge = home.coordinate(withNormalizedOffset: .zero)
+            print("SEEN \(kind) \(step) at \(it.frame), app \(app.state.rawValue)")
+            if speed == 0 { edge.withOffset(CGVector(dx: 200, dy: y)).tap() }
+            else { edge.withOffset(CGVector(dx: 60, dy: y)).press(forDuration: seconds, thenDragTo: edge.withOffset(CGVector(dx: step == "half" ? 200 : 370, dy: y)), withVelocity: XCUIGestureVelocity(CGFloat(speed)), thenHoldForDuration: 0) }
+            usleep(400_000); photo("\(step)-after"); print("SEEN \(kind) \(step) just after: app \(app.state.rawValue)")
+            sleep(3); photo("\(step)-3s"); tree("\(step) 3 s"); print("TAP \(kind), \(step): app \(app.state.rawValue), \(home.icons["Safari"].exists && home.icons["Safari"].isHittable ? "Home Screen" : "not the Home Screen")")
+        }
+    }
+
     func testSlideAndButtons() {
         app.launchArguments = ["-selftest", "lock"]
         app.launch(); sleep(5)
